@@ -104,8 +104,9 @@ lt = s[s.tricot_sites > 0]
 c = cells(lt.latitude, lt.longitude)
 x, y = eqearth(c.lo, c.la)
 ax.scatter(x, y, s=34, marker="D", facecolor=VERMILLION, edgecolor="black", linewidth=0.4, zorder=5)
-ax.set_xlim(-1.75, 1.95)
-ax.set_ylim(-0.85, 1.0)
+pad = 0.02
+ax.set_xlim(ring[:, 0].min() - pad, ring[:, 0].max() + pad)
+ax.set_ylim(ring[:, 1].min() - pad, ring[:, 1].max() + pad)
 ax.set_aspect("equal")
 ax.axis("off")
 handles = [Line2D([], [], marker="o", linestyle="", markerfacecolor=BLUE, alpha=0.6, markeredgecolor="black", markeredgewidth=0.4,
