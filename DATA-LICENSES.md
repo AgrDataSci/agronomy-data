@@ -10,6 +10,8 @@ agronomy-data does not produce data. It redistributes data that others published
 
 The license comes from the ERA record on Harvard Dataverse ([doi:10.7910/DVN/C3YBNN](https://doi.org/10.7910/DVN/C3YBNN)), whose terms of use state CC BY 4.0 and ask users to cite the data. The `license` column of every row gives the SPDX identifier, `CC-BY-4.0`.
 
+The link tables in `sources/era/links/` hold ERA site keys and coordinates (CC BY 4.0, from ERA), the trial and site ids of tricot-data (CC0 1.0), and counts of RHoMIS households per cell (RHoMIS, CC0 1.0, doi:10.7910/DVN/WS38SA). No tricot coordinate and no household record is copied here.
+
 When carob data join, each carob dataset will keep its own license, and this file will list them.
 
 ## How to credit ERA

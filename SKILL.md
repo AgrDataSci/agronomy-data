@@ -19,7 +19,7 @@ Read [AVAILABLE-DATA.md](https://raw.githubusercontent.com/AgrDataSci/agronomy-d
 
 | Need | Skill | Source | Status |
 |---|---|---|---|
-| How a practice changed yield, soil, income, costs or emissions against a control, across published studies | [era-data](skills/era-data/SKILL.md) | [ERA](https://doi.org/10.7910/DVN/C3YBNN) v2.0, CC BY 4.0 | ready |
+| How a practice changed yield, soil, income, costs or emissions against a control, across published studies, and which tricot trials and RHoMIS households are near each study site | [era-data](skills/era-data/SKILL.md) | [ERA](https://doi.org/10.7910/DVN/C3YBNN) v2.0, CC BY 4.0 | ready |
 | Standardized field trial, variety trial and survey data from published datasets | `carob-data` | carob | on the way, do not look for it |
 | Agronomy data of the CGIAR Sustainable Farming program (formerly Excellence in Agronomy) | `sustainable-farming` | CGIAR Sustainable Farming | under development, do not look for it |
 

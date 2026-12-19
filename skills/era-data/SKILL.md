@@ -1,6 +1,6 @@
 ---
 name: era-data
-description: Use to find, load and cite ERA (Evidence for Resilient Agriculture) data in agronomy-data, the treatment and control comparisons from published studies on how farming practices such as fertilizer, tillage, mulch, intercropping, agroforestry, irrigation and improved varieties change yield, soil, income, costs and emissions, mostly in Africa. Covers the study catalogue, the Parquet table, the get_data.py helper, pooling checks and citation.
+description: Use to find, load and cite ERA (Evidence for Resilient Agriculture) data in agronomy-data, the treatment and control comparisons from published studies on how farming practices such as fertilizer, tillage, mulch, intercropping, agroforestry, irrigation and improved varieties change yield, soil, income, costs and emissions, mostly in Africa. Covers the study catalogue, the Parquet table, the get_data.py helper, pooling checks, the links to nearby tricot trials and RHoMIS households, and citation.
 ---
 
 # ERA data in agronomy-data
@@ -71,6 +71,25 @@ ERA rows are comparisons of means taken from papers, not plot records. Before po
 - **Money.** `USD2010.C` and `USD2010.T` give monetary outcomes in 2010 US dollars, where ERA could convert them.
 - **Place.** Most rows are from Africa, but Brazil, India, Mexico and 11 other countries also appear. `Latitude` and `Longitude` are WGS84, and `Buffer` gives the spatial uncertainty in metres (median 1 km, up to 700 km). ERA added `AEZ16` and `AEZ5` (FAO and IIASA agro-ecological zones), `Mean.Annual.Precip` (CHIRPS) and `Mean.Annual.Temp` (NASA POWER) from the coordinates; site values reported in the papers are in `MAP`, `MAT` and the soil columns. To fetch weather or soil with [environment-data](https://github.com/AgrDataSci/environment-data), build its `id`, `lat`, `lon` table from `Code`, `Latitude` and `Longitude`, one row per site.
 - **Other sources.** ERA rows are not on carob's variable names and units. When carob data arrive in agronomy-data, keep the two apart unless the user asks to combine them and you say how.
+
+## Step 4. Links to on-farm trials and households
+
+Every ERA site, one `Site.Key`, is linked by place to the tricot on-farm trial sites of [tricot-data](https://github.com/AgrDataSci/tricot-data) and to the RHoMIS households of [socioeconomic-data](https://github.com/AgrDataSci/socioeconomic-data). The tables are in `sources/era/links/` and join to the ERA rows on `Site.Key`.
+
+| File | One row per | Use it for |
+|---|---|---|
+| `era_sites.parquet` | ERA site | Its `link` group (`tricot and rhomis`, `tricot`, `rhomis`, `none`, `uncertain location`), the trials and trial sites within 50 km (`tricot_sites`, `tricot_sites_25km`, `nearest_tricot_km`), how many grow one of the site's products (`tricot_sites_same_crop`), and the RHoMIS households around it (`rhomis_households`, `rhomis_households_same_crop`, `rhomis_radius_km`) |
+| `era_tricot_sites.parquet` | ERA site and tricot trial site | `trial_id` and `site_id` of tricot-data, `tricot_crop`, distance `km`, `same_crop` |
+| `era_rhomis_cells.parquet` | ERA site and RHoMIS cell | The 0.1 degree cells of socioeconomic-data, with distance and household count, to fetch the households themselves |
+
+Read them with care.
+
+- **Place, not the same farms.** A link means the trial site or the households are near the ERA site, within 50 km for tricot and within 25 km (50 km when fewer than 30 households) for RHoMIS. They are not the farms of the ERA study. Say so whenever you combine them.
+- **Location certainty.** ERA places each site within `buffer_km`. Sites placed within more than 50 km are not linked (`uncertain location`). Filter `era_tricot_sites` on `km` for a tighter radius.
+- **Same crop.** `same_crop` uses `sources/era/links/era-crops.csv`, which maps ERA products to tricot and RHoMIS names. `match` is `broader` where the names differ in scope, such as ERA `Wheat` and tricot `breadwheat`.
+- **tricot ids.** The `trial_id` and `site_id` are those of tricot-data-raw, the source of tricot-data, and include only trials released or ready for release. Load the trials themselves through the [tricot-data skill](https://raw.githubusercontent.com/AgrDataSci/tricot-data/main/SKILL.md). A trial that is not there yet is about to be published; say so rather than guess its data.
+- **Households.** Describe the households around a place with the [socioeconomic-data skill](https://raw.githubusercontent.com/AgrDataSci/socioeconomic-data/main/SKILL.md), using the cells in `era_rhomis_cells.parquet`. RHoMIS households are the population around the place, not the participants of any study.
+- **Credit.** When you use the links, cite tricot-data (https://doi.org/10.5281/zenodo.17112491) or RHoMIS (https://doi.org/10.7910/DVN/WS38SA) as well as ERA.
 
 ## The data are read-only
 

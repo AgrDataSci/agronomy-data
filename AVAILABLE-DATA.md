@@ -185,3 +185,4 @@ Where the experiments ran, from `Site.Type`. Labels differ between the extractio
 | [`sources/era/catalogue/practice_codes.csv`](sources/era/catalogue/practice_codes.csv), [`outcome_codes.csv`](sources/era/catalogue/outcome_codes.csv), [`product_codes.csv`](sources/era/catalogue/product_codes.csv) | ERA's definitions and hierarchies of practices, outcomes and products |
 | [`sources/era/catalogue/bibliography.csv`](sources/era/catalogue/bibliography.csv) | ERA's bibliography, first author, year, journal and DOI |
 | [`sources/era/catalogue/search_terms.csv`](sources/era/catalogue/search_terms.csv) | The literature search terms ERA used |
+| [`sources/era/links/`](sources/era/links) | Each ERA site linked by place to tricot on-farm trial sites and RHoMIS households |

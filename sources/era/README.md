@@ -49,6 +49,10 @@ A later Dataverse version may read directly. If it does, `build.py` stops at the
 
 ERA's four vignettes and the summary of its R pipeline are PDFs on [Dataverse](https://doi.org/10.7910/DVN/C3YBNN) and are not copied here. The ERA team's R packages, ERAg and ERAgON, are described there too.
 
+## Links to tricot trials and RHoMIS households
+
+[`build-links.py`](build-links.py) links every ERA site to the on-farm trial sites of tricot and to the RHoMIS households, by place, with the rules of socioeconomic-data. tricot trial sites count within 50 km, by the `trial_id` and `site_id` of tricot-data-raw, using only trials released or ready for release. RHoMIS households count within 25 km, widened to 50 km when fewer than 30 are found, per 0.1 degree cell. ERA sites placed within more than 50 km (`Buffer`) are not linked. [`links/era-crops.csv`](links/era-crops.csv) matches ERA products to tricot and RHoMIS crop names for the "same crop" counts. The output tables are described in the [era-data skill](../../skills/era-data/SKILL.md), and [`readme-summary.py`](readme-summary.py) draws the map in the README from them.
+
 ## Rebuild
 
 Download the dataset from Dataverse in original format, unzip it, then run these.
@@ -56,6 +60,8 @@ Download the dataset from Dataverse in original format, unzip it, then run these
 ```
 uv run sources/era/build.py --input path/to/dataverse_files
 uv run sources/era/available.py
+uv run sources/era/build-links.py --tricot ../tricot-data-raw/docs/trial-xy.csv --rhomis ../socioeconomic-data/data
+uv run sources/era/readme-summary.py
 ```
 
 ## Credit

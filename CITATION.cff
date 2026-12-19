@@ -2,37 +2,49 @@ cff-version: 1.2.0
 message: >-
   agronomy-data does not produce data. Cite the ERA dataset
   (doi:10.7910/DVN/C3YBNN), its data paper (doi:10.1038/s41597-024-03805-z)
-  and the studies your result rests on. Cite agronomy-data as below only as
-  the access route.
+  and the studies your result rests on, and tricot-data or RHoMIS when you use
+  the links. Cite agronomy-data as below for the access route and the links.
 type: software
-title: "agronomy-data. Openly licensed agronomy data for AI agents and code"
+title: "Agronomy data for research. AI-ready access to published evidence on farming practices"
 abstract: >-
   Provides published agronomy evidence from many studies as Parquet tables with
   a catalogue and instructions for AI agents. agronomy-data does not produce
   data. It redistributes data that others published, keeps each source's
   license and credits the people who produced the data. The first source is
   ERA, Evidence for Resilient Agriculture, version 2.0, with 198,310 treatment
-  and control comparisons from 2,916 published studies, under CC BY 4.0. carob
-  data are on the way, and data of the CGIAR Sustainable Farming program will
-  follow. The repository is the agronomy data layer of maniva, an open commons
+  and control comparisons from 2,916 published studies, under CC BY 4.0. Every
+  ERA site is linked by place to the on-farm trial sites of tricot-data and to
+  the RHoMIS households of socioeconomic-data, so published evidence on a
+  practice can be read next to how farmers ranked varieties nearby and who
+  farms around the place. carob data are on the way, and data of the CGIAR
+  Sustainable Farming program will follow. The repository is the agronomy data layer of maniva, an open commons
   for agricultural research (doi:10.5281/zenodo.24011051).
+version: "0.1.0"
 authors:
   - family-names: de Sousa
     given-names: Kauê
     orcid: https://orcid.org/0000-0002-7571-7845
+    affiliation: "Bioversity International"
+  - family-names: Youngberg
+    given-names: Brayden
+    orcid: https://orcid.org/0009-0008-0103-0208
     affiliation: "Bioversity International"
   - family-names: Laporte
     given-names: Marie-Angélique
     orcid: https://orcid.org/0000-0002-8461-9745
     affiliation: "Bioversity International"
 repository-code: https://github.com/AgrDataSci/agronomy-data
-license: MIT
+license:
+  - MIT
+  - CC-BY-4.0
 keywords:
   - agronomy
   - agricultural research data
   - evidence synthesis
   - farming practices
   - ERA
+  - tricot
+  - RHoMIS
   - open data
   - AI-ready data
   - agent skills
@@ -160,6 +172,25 @@ references:
         given-names: H.
       - family-names: Tully
         given-names: K.
+  - type: data
+    title: "Global multi-crop agricultural trial data supported by citizen science"
+    doi: 10.5281/zenodo.17112491
+    license: CC0-1.0
+    authors:
+      - family-names: de Sousa
+        given-names: Kauê
+      - family-names: Laporte
+        given-names: Marie-Angélique
+      - name: "and co-authors, as listed in the source record"
+  - type: data
+    title: "The Rural Household Multiple Indicator Survey (RHoMIS) data of 53,144 farm households in 33 countries"
+    doi: 10.7910/DVN/WS38SA
+    version: "2.0"
+    license: CC0-1.0
+    authors:
+      - family-names: Gorman
+        given-names: L.
+      - name: "and co-authors, as listed in the source record"
   - type: software
     title: "maniva. An open commons for agricultural research"
     doi: 10.5281/zenodo.24011051

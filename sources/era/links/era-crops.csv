@@ -1,0 +1,87 @@
+era_product,tricot_crop,rhomis_crop,match
+Maize,maize,maize,same
+Sorghum,sorghum,sorghum,same
+Wheat,breadwheat;durumwheat,wheat,broader
+Rice,rice,rice,same
+Pearl Millet,pearlmillet,millet,broader
+Cowpea,cowpea,cowpea,same
+Soybean,soybean,soybean,same
+Common Bean,commonbean,commonbean,same
+Cassava,cassava,cassava,same
+Barley,barley,barley,same
+Potato,potato,potato,same
+Groundnut,groundnut,groundnut,same
+Finger Millet,fingermillet,fingermillet,same
+Sugar Cane,,sugarcane,same
+Teff,teff,teff,same
+Pigeon Pea,pigeonpea,pigeon_pea,same
+Onion,onion,onion,same
+Coffee,,coffee,same
+Sesame,sesame,sesame,same
+Cotton,,cotton,same
+Fava Bean,fababean,fava_bean,same
+Sweet Potato,sweetpotato,sweet_potato,same
+Yam,yam,yam,same
+Tomato,tomato,tomato,same
+Arabica,,coffee,broader
+Tea,,tea,same
+Cooking Banana,banana,banana,same
+Lablab,lablab,lablab,same
+Sunflower,,sunflower,same
+Macadamia,,macadamia,same
+Alfalfa,forages,alfalfa,broader
+Rape,mustard,rapeseed,broader
+Canola,,rapeseed,same
+Black oats,oat,oats,broader
+Rubber,,rubber,same
+Quinoa,,quinoa,same
+Okra,okra,okra,same
+Chickpea,chickpea,chickpea,same
+Peas,fieldpea,field_pea,same
+Durum Wheat,durumwheat,wheat,same
+Cocoa,,cacao,same
+Oats,oat,oats,same
+Jute Mallow,jutemallow,,same
+Capsicum,sweetpepper,pepper,broader
+Cabbage,cabbage,cabbage,same
+Lentil,lentil,lentil,same
+Taro,,taro,same
+Banana Sweet,banana,banana,same
+Amaranth,amaranth,amaranth,same
+Melon,,melon,same
+Pepper,,pepper,same
+Ginger,,ginger,same
+Mung Bean,mungbean,green_gram,same
+Eggplant,africaneggplant,eggplant,broader
+Olive,,olive,same
+Fodder Legume,forages,fodder,broader
+Unspecified Fodder Grass,forages,fodder,broader
+Garlic,,garlic,same
+Velvet Bean,velvetbean,,same
+Chili,chilipepper,chilipepper,same
+Fonio,,fonio,same
+Kola Nut,,kola_nut,same
+Napier Grass,forages,fodder,broader
+Carrot,carrot,carrot,same
+Zucchini,,zucchini,same
+Lemon,,lemon,same
+Turmeric,,turmeric,same
+Cucumber,,cucumber,same
+Black Gram,blackgram,black_gram,same
+Radish,,radish,same
+Pumpkin,,pumpkin,same
+Horsegram,horsegram,,same
+Fenugreek,,fenugreek,same
+Lettuce,,lettuce,same
+Kale,,kale,same
+Pineapple,,pineapple,same
+Spinach,,spinach,same
+Watermelon,,watermelon,same
+Apple,,apple,same
+Mango,,mango,same
+Moringa,,moringa,same
+Bambara Nut,bambaragroundnut,bambara_nut,same
+Avocado,,avocado,same
+Papaya,,papaya,same
+Linseed,,linseed,same
+Beetroot,beetroot,beetroot,same

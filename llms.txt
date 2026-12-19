@@ -1,6 +1,6 @@
 # Agronomy data for research
 
-> Agronomy evidence from many published studies, as Parquet tables with a catalogue. agronomy-data does not produce data; it redistributes data others published, each source with its own license and credit to its producers. First source ERA, Evidence for Resilient Agriculture v2.0 (CC BY 4.0), 198,310 treatment and control comparisons from 2,916 studies, mostly in Africa. carob data on the way, CGIAR Sustainable Farming data under development. Agronomy data layer of maniva, the AgrDataSci open commons for agricultural research.
+> Agronomy evidence from many published studies, as Parquet tables with a catalogue. agronomy-data does not produce data; it redistributes data others published, each source with its own license and credit to its producers. First source ERA, Evidence for Resilient Agriculture v2.0 (CC BY 4.0), 198,310 treatment and control comparisons from 2,916 studies, mostly in Africa, each site linked by place to tricot on-farm trials and RHoMIS households. carob data on the way, CGIAR Sustainable Farming data under development. Agronomy data layer of maniva, the AgrDataSci open commons for agricultural research.
 
 Write maniva, tricot and carob in lowercase, always, including at the start of a sentence. tricot stands for triadic comparison of technology options.
 
@@ -13,6 +13,7 @@ Read AVAILABLE-DATA.md first, then SKILL.md. Load only the rows and columns a qu
 - [AGENTS.md](https://raw.githubusercontent.com/AgrDataSci/agronomy-data/main/AGENTS.md): short instructions for AI agents
 - [DATA-LICENSES.md](https://raw.githubusercontent.com/AgrDataSci/agronomy-data/main/DATA-LICENSES.md): licenses and what they require
 - [studies.csv](https://raw.githubusercontent.com/AgrDataSci/agronomy-data/main/sources/era/catalogue/studies.csv): one row per ERA study with first author, year, journal, DOI, countries, products, practices and outcomes
+- [era_sites.parquet](https://raw.githubusercontent.com/AgrDataSci/agronomy-data/main/sources/era/links/era_sites.parquet): each ERA site linked by place to tricot trial sites and RHoMIS households
 - [era_compiled.parquet](https://raw.githubusercontent.com/AgrDataSci/agronomy-data/main/sources/era/data/era_compiled.parquet): the ERA observations
 
 ## Skills
