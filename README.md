@@ -45,22 +45,19 @@ Before you ask, look at [what is available](AVAILABLE-DATA.md). The data are une
 <!-- summary:start -->
 ## At a glance
 
-![World map in the Equal Earth projection. Blue circles show where the 198,310 ERA observations come from, at 2,516 sites, mostly in Africa, with larger circles for more observations. Vermillion diamonds mark ERA sites with a tricot on-farm trial site within 5 km, mostly in West Africa, Ethiopia, Kenya, Uganda and Tanzania, with a few in Southern Africa, Madagascar and India. Small yellow squares mark ERA sites that fall in a RHoMIS household survey cell.](docs/coverage-map.png)
+![World map in the Equal Earth projection. Blue circles show where the 198,310 ERA observations come from, at 2,516 sites, mostly in Africa, with larger circles for more observations. Vermillion diamonds mark ERA sites with a tricot on-farm trial within 1 km, reddish purple triangles those with one within 5 km, and yellow squares those that share a 0.1 degree cell with a tricot trial site and RHoMIS households. The linked sites lie mostly in West Africa, Ethiopia, Kenya, Uganda and Tanzania, with a few in Southern Africa, Madagascar and India.](docs/coverage-map.png)
 
 **Where.** 198,310 observations from 2,916 studies, at 2,516 sites with coordinates. The blue circles are ERA.
 
-**Linked to on-farm trials and households.** Every ERA site is matched by place to the on-farm trial sites of [tricot-data](https://github.com/AgrDataSci/tricot-data) and to the households of the [RHoMIS](https://doi.org/10.7910/DVN/WS38SA) survey in [socioeconomic-data](https://github.com/AgrDataSci/socioeconomic-data). Links are kept within reach of the same community, 5 km for trial sites and the same 0.1 degree cell (about 11 km, the finest place RHoMIS publishes) for households.
+**Linked to on-farm trials and households.** Every ERA site is matched by place to the on-farm trial sites of [tricot-data](https://github.com/AgrDataSci/tricot-data) and to the households of the [RHoMIS](https://doi.org/10.7910/DVN/WS38SA) survey in [socioeconomic-data](https://github.com/AgrDataSci/socioeconomic-data), under three criteria that keep the links within reach of the same community.
 
-| group | how | ERA sites | studies | observations |
-|---|---|---:|---:|---:|
-| On-farm trials and RHoMIS households | Both within reach | 94 | 119 | 7,404 |
-| On-farm trials only | tricot trial sites within 5 km, no surveyed households in the cell | 311 | 467 | 28,649 |
-| RHoMIS households only | Surveyed households in the 0.1 degree cell of the site, no trial site within 5 km | 112 | 155 | 5,985 |
-| Neither | No trial site within 5 km and no surveyed household in the cell | 1,583 | 2,035 | 125,498 |
-| Not linked | ERA places the site within more than 5 km | 416 | 312 | 25,518 |
-| Not linked | No coordinates in ERA |  | 149 | 5,256 |
+| criterion | in degrees or km | how | ERA sites | ERA studies | ERA observations | tricot trials | ERA sites with a trial of the same crop |
+|---|---|---|---:|---:|---:|---:|---:|
+| 1 km | about 0.009° | A tricot trial site within 1 km of the ERA site | 121 | 251 | 18,831 | 112 | 30 |
+| 5 km | about 0.045° | A tricot trial site within 5 km of the ERA site | 405 | 562 | 36,053 | 300 | 100 |
+| same 0.1° cell | about 11 km | The ERA site, a tricot trial site and RHoMIS households in the same 0.1 degree cell | 101 | 135 | 8,217 | 107 | 22 |
 
-A study with several sites can fall in more than one group. 405 ERA sites have 14,269 trial sites of 300 trials within 5 km, the nearest at a median 1.7 km, and 130 have one within 1 km. 100 of them have a trial of one of their own products within 5 km, and 149 ERA sites have surveyed households in their cell that grow one. The trial and site ids are those of tricot-data-raw, which tricot-data is about to publish.
+Distances are great-circle distances, in km and in degrees of arc (1° is about 111 km). A 0.1° cell is about 11 km from north to south and a little less from east to west away from the equator. The criteria are reported separately, because the cell is not nested in the distances: a tricot site in the same cell can be up to about 15 km away, and one 1 km away can sit across a cell edge. RHoMIS publishes household locations only as 0.1° cells, so households are never linked closer than that. 206 ERA sites have RHoMIS households in their cell, with or without a trial, and 149 of them have households that grow one of the site's products. 416 ERA sites are placed by ERA within more than 5 km and meet no criterion, and 5,256 observations have no site coordinates. The nearest tricot trial site is a median 1.7 km (0.015°) from the ERA sites that have one within 5 km. The trial and site ids are those of tricot-data-raw, which tricot-data is about to publish.
 
 **Same crop, side by side.** The ERA products with the most observations within 5 km of a tricot trial of the same crop.
 
@@ -102,8 +99,8 @@ ERA gives the effect of a practice against a control; tricot gives how farmers r
 | [`sources/era/data/era_compiled.parquet`](sources/era/data/era_compiled.parquet) | The ERA observations, one comparison per row |
 | [`sources/era/catalogue/studies.csv`](sources/era/catalogue/studies.csv) | One row per study with its first author, year, journal, DOI, countries, products, practices and outcomes |
 | [`sources/era/catalogue/`](sources/era/catalogue) | ERA's field descriptions, code tables for practices, outcomes and products, bibliography and search terms |
-| [`sources/era/links/era_sites.parquet`](sources/era/links/era_sites.parquet) | One row per ERA site with its link group, the tricot trial sites within 5 km, the RHoMIS households of its 0.1 degree cell, and how many grow the same crop |
-| [`sources/era/links/era_tricot_sites.parquet`](sources/era/links/era_tricot_sites.parquet) | Each ERA site and tricot trial site within 5 km, by `trial_id` and `site_id`, with the distance and whether the crop is the same |
+| [`sources/era/links/era_sites.parquet`](sources/era/links/era_sites.parquet) | One row per ERA site with the three link criteria (tricot trial within 1 km, within 5 km, and tricot and RHoMIS in the same 0.1 degree cell), their counts and how many grow the same crop |
+| [`sources/era/links/era_tricot_sites.parquet`](sources/era/links/era_tricot_sites.parquet) | Each ERA site and tricot trial site within 5 km or in the same 0.1 degree cell, by `trial_id` and `site_id`, with the distance in km and degrees and whether the crop is the same |
 | [`sources/era/links/era-crops.csv`](sources/era/links/era-crops.csv) | ERA products matched to tricot and RHoMIS crop names |
 
 Every row of the data carries `dataset_id` and `license`.

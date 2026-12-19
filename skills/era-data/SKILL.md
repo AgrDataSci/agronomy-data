@@ -76,15 +76,26 @@ ERA rows are comparisons of means taken from papers, not plot records. Before po
 
 Every ERA site, one `Site.Key`, is linked by place to the tricot on-farm trial sites of [tricot-data](https://github.com/AgrDataSci/tricot-data) and to the RHoMIS households of [socioeconomic-data](https://github.com/AgrDataSci/socioeconomic-data). The tables are in `sources/era/links/` and join to the ERA rows on `Site.Key`.
 
+Three criteria keep the links within reach of the same community. Each is reported on its own.
+
+| Criterion | Distance | Column in `era_sites.parquet` | Meaning |
+|---|---|---|---|
+| 1 km | 1 km, about 0.009 degree | `tricot_1km` | A tricot trial site within 1 km of the ERA site |
+| 5 km | 5 km, about 0.045 degree | `tricot_5km` | A tricot trial site within 5 km of the ERA site |
+| Same cell | 0.1 degree, about 11 km | `tricot_rhomis_cell` | The ERA site, a tricot trial site and RHoMIS households in the same 0.1 degree cell |
+
+The 1 km criterion is part of the 5 km one, but the cell criterion is not nested in either. A tricot site in the same cell can be up to about 15 km away, and one 1 km away can sit across a cell edge. Distances are great-circle distances, in km and in degrees of arc (km / 111.195).
+
 | File | One row per | Use it for |
 |---|---|---|
-| `era_sites.parquet` | ERA site | Its `link` group (`tricot and rhomis`, `tricot`, `rhomis`, `none`, `uncertain location`), the trials and trial sites within 5 km (`tricot_sites`, `tricot_sites_1km`, `nearest_tricot_km`), how many grow one of the site's products (`tricot_sites_same_crop`), and the RHoMIS households of the site's 0.1 degree cell (`rhomis_cell_lat`, `rhomis_cell_lon`, `rhomis_households`, `rhomis_households_same_crop`) |
-| `era_tricot_sites.parquet` | ERA site and tricot trial site | `trial_id` and `site_id` of tricot-data, `tricot_crop`, distance `km`, `same_crop` |
+| `era_sites.parquet` | ERA site | The three criteria (`tricot_1km`, `tricot_5km`, `tricot_rhomis_cell`), and for each the trial sites, trials and same-crop trial sites (`tricot_sites_1km`, `tricot_trials_1km`, `tricot_sites_same_crop_1km`, then `_5km` and `_cell`), the nearest trial site (`nearest_tricot_km`, `nearest_tricot_deg`), and the RHoMIS households of the site's 0.1 degree cell (`rhomis_cell_lat`, `rhomis_cell_lon`, `rhomis_households`, `rhomis_households_same_crop`) |
+| `era_tricot_sites.parquet` | ERA site and tricot trial site within 5 km or in the same cell | `trial_id` and `site_id` of tricot-data, `tricot_crop`, distance `km` and `deg`, `within_1km`, `within_5km`, `same_cell`, `same_crop` |
 
 Read them with care.
 
-- **Place, not the same farms.** Links are kept within reach of the same community. A tricot trial site is linked within 5 km of the ERA site (tricot-data-raw rounds coordinates to about 1 km, so use `tricot_sites_1km` or filter on `km` for the closest). RHoMIS households are those of the 0.1 degree cell, about 11 km, that holds the ERA site, because RHoMIS publishes locations only at that resolution. They are not the farms of the ERA study. Say so whenever you combine them.
-- **Location certainty.** ERA places each site within `buffer_km`. Sites placed within more than 5 km are not linked (`uncertain location`).
+- **Place, not the same farms.** A link means a trial site or households near the ERA site, never the farms of the ERA study. Say so whenever you combine them, and name the criterion you used with its distance in km and degrees. Prefer 1 km when the question is about the same fields, and 5 km or the cell when it is about the same community.
+- **Precision.** tricot-data-raw rounds coordinates to two decimals, about 1 km, so the 1 km criterion holds to that precision. RHoMIS publishes household locations only as 0.1 degree cells, so households are never linked closer than the cell.
+- **Location certainty.** ERA places each site within `buffer_km`. Sites placed within more than 5 km (`location_within_5km` false) meet no criterion.
 - **Same crop.** `same_crop` uses `sources/era/links/era-crops.csv`, which maps ERA products to tricot and RHoMIS names. `match` is `broader` where the names differ in scope, such as ERA `Wheat` and tricot `breadwheat`.
 - **tricot ids.** The `trial_id` and `site_id` are those of tricot-data-raw, the source of tricot-data, and include only trials released or ready for release. Load the trials themselves through the [tricot-data skill](https://raw.githubusercontent.com/AgrDataSci/tricot-data/main/SKILL.md). A trial that is not there yet is about to be published; say so rather than guess its data.
 - **Households.** Describe the households around a place with the [socioeconomic-data skill](https://raw.githubusercontent.com/AgrDataSci/socioeconomic-data/main/SKILL.md), using `rhomis_cell_lat` and `rhomis_cell_lon` of `era_sites.parquet`, which match the `cell_lat` and `cell_lon` of its households. RHoMIS households are the population around the place, not the participants of any study.

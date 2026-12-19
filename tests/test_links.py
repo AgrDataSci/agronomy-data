@@ -26,13 +26,16 @@ def test_link_tables_agree():
     s = pd.read_parquet(LINKS / "era_sites.parquet")
     tp = pd.read_parquet(LINKS / "era_tricot_sites.parquet")
     assert s["Site.Key"].is_unique
-    assert tp.km.max() <= 5
-    n = tp.groupby("Site.Key").size()
-    assert (s.set_index("Site.Key").tricot_sites.reindex(n.index) == n).all()
-    assert (s.tricot_sites_1km <= s.tricot_sites).all()
+    assert (tp.within_5km | tp.same_cell).all() and tp[~tp.same_cell].km.max() <= 5 and tp.km.max() < 16
+    assert (tp.km[tp.within_1km] <= 1).all() and ((tp.deg * 111.195 - tp.km).abs() < 0.02).all()
+    n = tp[tp.within_5km].groupby("Site.Key").size()
+    assert (s.set_index("Site.Key").tricot_sites_5km.reindex(n.index) == n).all()
+    assert (s.tricot_sites_1km <= s.tricot_sites_5km).all()
+    assert (s.tricot_1km <= s.tricot_5km).all()
+    assert (s.tricot_rhomis_cell == ((s.tricot_sites_cell > 0) & (s.rhomis_households > 0))).all()
     assert (s.rhomis_households_same_crop <= s.rhomis_households).all()
     # the household cell is the 0.1 degree cell that holds the site
     assert ((s.rhomis_cell_lat - s.latitude).abs() <= 0.05 + 1e-9).all()
-    uncertain = s[s.link == "uncertain location"]
-    assert (uncertain.buffer_km > 5).all() and (uncertain.tricot_sites == 0).all() and (uncertain.rhomis_households == 0).all()
-    assert set(s.link) <= {"tricot and rhomis", "tricot", "rhomis", "none", "uncertain location"}
+    uncertain = s[~s.location_within_5km]
+    assert (uncertain.buffer_km > 5).all()
+    assert not uncertain[["tricot_1km", "tricot_5km", "tricot_rhomis_cell"]].any().any() and (uncertain.rhomis_households == 0).all()

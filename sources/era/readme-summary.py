@@ -28,7 +28,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 BORDERS = ROOT / "raw" / "ne_50m_countries.geojson"
 BORDERS_URL = "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_admin_0_countries.geojson"
-BLUE, VERMILLION, YELLOW = "#0072b2", "#d55e00", "#f0e442"  # Okabe-Ito, safe for colour-blind readers; each group also has its own shape
+BLUE, VERMILLION, PURPLE, YELLOW = "#0072b2", "#d55e00", "#cc79a7", "#f0e442"  # Okabe-Ito, safe for colour-blind readers; each group also has its own shape
 
 
 def eqearth(lon, lat):
@@ -63,7 +63,6 @@ def area(count):
 era = pd.read_parquet(HERE / "data" / "era_compiled.parquet", columns=["Code", "Site.Key", "Product.Simple"])
 s = pd.read_parquet(HERE / "links" / "era_sites.parquet")
 tp = pd.read_parquet(HERE / "links" / "era_tricot_sites.parquet")
-xy = None  # tricot coordinates are not published here; tricot sites are drawn at their ERA site's cell
 
 # ---- map -----------------------------------------------------------------------------------
 if not BORDERS.exists():
@@ -72,7 +71,7 @@ if not BORDERS.exists():
 world = json.loads(BORDERS.read_text())
 plt.rcParams.update({"font.family": "DejaVu Sans", "savefig.dpi": 200})
 fig = plt.figure(figsize=(36 / 2.54, 20 / 2.54))
-ax = fig.add_axes([0.01, 0.14, 0.98, 0.85])
+ax = fig.add_axes([0.01, 0.17, 0.98, 0.82])
 lat = np.linspace(-90, 90, 361)
 xr, yr = eqearth(np.full(361, 180.0), lat)
 xl, yl = eqearth(np.full(361, -180.0), lat[::-1])
@@ -95,14 +94,11 @@ ax.add_collection(PolyCollection(polys, facecolor="#f7f7f7", edgecolor="#4d4d4d"
 c = cells(s.latitude, s.longitude, s.observations)
 x, y = eqearth(c.lo, c.la)
 ax.scatter(x, y, s=area(c.n), color=BLUE, alpha=0.6, edgecolor="black", linewidth=0.25, zorder=3)
-lr = s[s.rhomis_households > 0]
-c = cells(lr.latitude, lr.longitude)
-x, y = eqearth(c.lo, c.la)
-ax.scatter(x, y, s=11, marker="s", facecolor=YELLOW, edgecolor="black", linewidth=0.3, zorder=6)
-lt = s[s.tricot_sites > 0]
-c = cells(lt.latitude, lt.longitude)
-x, y = eqearth(c.lo, c.la)
-ax.scatter(x, y, s=34, marker="D", facecolor=VERMILLION, edgecolor="black", linewidth=0.4, zorder=5)
+# the three criteria, drawn at the ERA site (tricot coordinates are not published here)
+for col, marker, size, colour, z in (("tricot_5km", "^", 40, PURPLE, 5), ("tricot_1km", "D", 34, VERMILLION, 6), ("tricot_rhomis_cell", "s", 10, YELLOW, 7)):
+    c = cells(s.loc[s[col], "latitude"], s.loc[s[col], "longitude"])
+    x, y = eqearth(c.lo, c.la)
+    ax.scatter(x, y, s=size, marker=marker, facecolor=colour, edgecolor="black", linewidth=0.4, zorder=z)
 pad = 0.02
 ax.set_xlim(ring[:, 0].min() - pad, ring[:, 0].max() + pad)
 ax.set_ylim(ring[:, 1].min() - pad, ring[:, 1].max() + pad)
@@ -110,12 +106,13 @@ ax.set_aspect("equal")
 ax.axis("off")
 handles = [Line2D([], [], marker="o", linestyle="", markerfacecolor=BLUE, alpha=0.6, markeredgecolor="black", markeredgewidth=0.4,
                   markersize=1.6 * np.sqrt(area(k)), label=f"{n(k)} ERA observations") for k in (10, 100, 1000)]
-handles.append(Line2D([], [], marker="D", linestyle="", markerfacecolor=VERMILLION, markeredgecolor="black", markeredgewidth=0.6, markersize=9,
-                      label=f"ERA site with an on-farm trial within 5 km ({n((s.tricot_sites > 0).sum())} sites)"))
-handles.append(Line2D([], [], marker="s", linestyle="", markerfacecolor=YELLOW, markeredgecolor="black", markeredgewidth=0.6, markersize=8,
-                      label=f"ERA site in a RHoMIS survey cell ({n((s.rhomis_households > 0).sum())} sites)"))
-handles.insert(3, Line2D([], [], linestyle="", label=" "))
-fig.legend(handles=handles, loc="lower center", bbox_to_anchor=(0.5, 0.05), ncol=3, frameon=False, fontsize=12, handletextpad=0.5, columnspacing=1.8)
+for col, marker, size, colour, label in (
+        ("tricot_1km", "D", 8, VERMILLION, "tricot trial within 1 km (0.009°)"),
+        ("tricot_5km", "^", 8, PURPLE, "tricot trial within 5 km (0.045°)"),
+        ("tricot_rhomis_cell", "s", 8, YELLOW, "tricot trial and RHoMIS households in the same 0.1° cell (about 11 km)")):
+    handles.append(Line2D([], [], marker=marker, linestyle="", markerfacecolor=colour, markeredgecolor="black", markeredgewidth=0.6,
+                          markersize=size, label=f"{label}, {n(s[col].sum())} ERA sites"))
+fig.legend(handles=handles, loc="lower center", bbox_to_anchor=(0.5, 0.04), ncol=2, frameon=False, fontsize=12, handletextpad=0.5, columnspacing=1.8)
 fig.text(0.5, 0.02, f"{n(len(era))} ERA observations at {n(len(s))} sites. Each mark is a cell of 0.5 degree. Equal Earth projection.",
          ha="center", fontsize=11, color="#4d4d4d")
 (ROOT / "docs").mkdir(exist_ok=True)
@@ -123,30 +120,27 @@ fig.savefig(ROOT / "docs" / "coverage-map.png", facecolor="white")
 plt.close(fig)
 
 # ---- tables --------------------------------------------------------------------------------
-e = era.merge(s[["Site.Key", "link", "tricot_sites_same_crop", "rhomis_households_same_crop"]], on="Site.Key", how="left")
-e["link"] = e["link"].fillna("no coordinates")
-groups = [
-    ("tricot and rhomis", "On-farm trials and RHoMIS households", "Both within reach"),
-    ("tricot", "On-farm trials only", "tricot trial sites within 5 km, no surveyed households in the cell"),
-    ("rhomis", "RHoMIS households only", "Surveyed households in the 0.1 degree cell of the site, no trial site within 5 km"),
-    ("none", "Neither", "No trial site within 5 km and no surveyed household in the cell"),
-    ("uncertain location", "Not linked", "ERA places the site within more than 5 km"),
-    ("no coordinates", "Not linked", "No coordinates in ERA"),
+e = era.merge(s, on="Site.Key", how="left")
+crit = [
+    ("tricot_1km", "1 km", "about 0.009°", "A tricot trial site within 1 km of the ERA site", "tricot_sites_1km", "tricot_trials_1km", "tricot_sites_same_crop_1km"),
+    ("tricot_5km", "5 km", "about 0.045°", "A tricot trial site within 5 km of the ERA site", "tricot_sites_5km", "tricot_trials_5km", "tricot_sites_same_crop_5km"),
+    ("tricot_rhomis_cell", "same 0.1° cell", "about 11 km", "The ERA site, a tricot trial site and RHoMIS households in the same 0.1 degree cell",
+     "tricot_sites_cell", "tricot_trials_cell", "tricot_sites_same_crop_cell"),
 ]
 rows = []
-for key, label, how in groups:
-    g, ge = s[s.link == key], e[e.link == key]
-    rows.append({"group": label, "how": how, "ERA sites": n(len(g)) if key != "no coordinates" else "", "studies": n(ge.Code.nunique()),
-                 "observations": n(len(ge))})
+for col, dist, deg, how, nsites, ntrials, nsame in crit:
+    g, ge = s[s[col]], e[e[col].fillna(False).astype(bool)]
+    rows.append({"criterion": dist, "in degrees or km": deg, "how": how, "ERA sites": n(len(g)), "ERA studies": n(ge.Code.nunique()),
+                 "ERA observations": n(len(ge)), "tricot trials": n(tp.loc[tp["Site.Key"].isin(g["Site.Key"]) & {"tricot_1km": tp.within_1km, "tricot_5km": tp.within_5km, "tricot_rhomis_cell": tp.same_cell}[col], "trial_id"].nunique()),
+                 "ERA sites with a trial of the same crop": n((g[nsame] > 0).sum())})
 grp = pd.DataFrame(rows)
-
-tri = s[s.tricot_sites > 0]
-same = tp[tp.same_crop]
+no_xy = era["Site.Key"].isna() | ~era["Site.Key"].isin(s["Site.Key"])
+tri = s[s.tricot_5km]
 prod = era.assign(p=era["Product.Simple"].str.split("-")).explode("p").dropna(subset=["p"])
 prod["p"] = prod["p"].str.strip()
 xw = pd.read_csv(HERE / "links" / "era-crops.csv", keep_default_na=False)
 tri_of = {r.era_product: set(filter(None, r.tricot_crop.split(";"))) for r in xw.itertuples()}
-near_crops = tp.groupby("Site.Key").tricot_crop.agg(set)
+near_crops = tp[tp.within_5km].groupby("Site.Key").tricot_crop.agg(set)
 prod = prod[prod.p.isin(tri_of) & prod["Site.Key"].isin(near_crops.index)]
 prod = prod[[bool(tri_of[p] & near_crops[k]) for p, k in zip(prod.p, prod["Site.Key"])]]
 top = (prod.groupby("p").agg(studies=("Code", "nunique"), observations=("Code", "size"))
@@ -159,15 +153,15 @@ top = top[["ERA product", "tricot crop", "ERA studies", "ERA observations"]]
 block = f"""<!-- summary:start -->
 ## At a glance
 
-![World map in the Equal Earth projection. Blue circles show where the {n(len(era))} ERA observations come from, at {n(len(s))} sites, mostly in Africa, with larger circles for more observations. Vermillion diamonds mark ERA sites with a tricot on-farm trial site within 5 km, mostly in West Africa, Ethiopia, Kenya, Uganda and Tanzania, with a few in Southern Africa, Madagascar and India. Small yellow squares mark ERA sites that fall in a RHoMIS household survey cell.](docs/coverage-map.png)
+![World map in the Equal Earth projection. Blue circles show where the {n(len(era))} ERA observations come from, at {n(len(s))} sites, mostly in Africa, with larger circles for more observations. Vermillion diamonds mark ERA sites with a tricot on-farm trial within 1 km, reddish purple triangles those with one within 5 km, and yellow squares those that share a 0.1 degree cell with a tricot trial site and RHoMIS households. The linked sites lie mostly in West Africa, Ethiopia, Kenya, Uganda and Tanzania, with a few in Southern Africa, Madagascar and India.](docs/coverage-map.png)
 
 **Where.** {n(len(era))} observations from {n(era.Code.nunique())} studies, at {n(len(s))} sites with coordinates. The blue circles are ERA.
 
-**Linked to on-farm trials and households.** Every ERA site is matched by place to the on-farm trial sites of [tricot-data](https://github.com/AgrDataSci/tricot-data) and to the households of the [RHoMIS](https://doi.org/10.7910/DVN/WS38SA) survey in [socioeconomic-data](https://github.com/AgrDataSci/socioeconomic-data). Links are kept within reach of the same community, 5 km for trial sites and the same 0.1 degree cell (about 11 km, the finest place RHoMIS publishes) for households.
+**Linked to on-farm trials and households.** Every ERA site is matched by place to the on-farm trial sites of [tricot-data](https://github.com/AgrDataSci/tricot-data) and to the households of the [RHoMIS](https://doi.org/10.7910/DVN/WS38SA) survey in [socioeconomic-data](https://github.com/AgrDataSci/socioeconomic-data), under three criteria that keep the links within reach of the same community.
 
-{table(grp, ["ERA sites", "studies", "observations"])}
+{table(grp, ["ERA sites", "ERA studies", "ERA observations", "tricot trials", "ERA sites with a trial of the same crop"])}
 
-A study with several sites can fall in more than one group. {n(len(tri))} ERA sites have {n(tp.site_id.nunique())} trial sites of {n(tp.trial_id.nunique())} trials within 5 km, the nearest at a median {tri.nearest_tricot_km.median():.1f} km, and {n((s.tricot_sites_1km > 0).sum())} have one within 1 km. {n((s.tricot_sites_same_crop > 0).sum())} of them have a trial of one of their own products within 5 km, and {n((s.rhomis_households_same_crop > 0).sum())} ERA sites have surveyed households in their cell that grow one. The trial and site ids are those of tricot-data-raw, which tricot-data is about to publish.
+Distances are great-circle distances, in km and in degrees of arc (1° is about 111 km). A 0.1° cell is about 11 km from north to south and a little less from east to west away from the equator. The criteria are reported separately, because the cell is not nested in the distances: a tricot site in the same cell can be up to about 15 km away, and one 1 km away can sit across a cell edge. RHoMIS publishes household locations only as 0.1° cells, so households are never linked closer than that. {n((s.rhomis_households > 0).sum())} ERA sites have RHoMIS households in their cell, with or without a trial, and {n((s.rhomis_households_same_crop > 0).sum())} of them have households that grow one of the site's products. {n((~s.location_within_5km).sum())} ERA sites are placed by ERA within more than 5 km and meet no criterion, and {n(no_xy.sum())} observations have no site coordinates. The nearest tricot trial site is a median {tri.nearest_tricot_km.median():.1f} km ({tri.nearest_tricot_deg.median():.3f}°) from the ERA sites that have one within 5 km. The trial and site ids are those of tricot-data-raw, which tricot-data is about to publish.
 
 **Same crop, side by side.** The ERA products with the most observations within 5 km of a tricot trial of the same crop.
 
