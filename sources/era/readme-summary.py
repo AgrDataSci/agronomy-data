@@ -28,10 +28,11 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 BORDERS = ROOT / "raw" / "ne_50m_countries.geojson"
 BORDERS_URL = "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_admin_0_countries.geojson"
-BLUE, VERMILLION, BLACK, YELLOW = "#0072b2", "#d55e00", "#000000", "#f0e442"
-# Okabe-Ito colours, each with its own shape. Black for the 5 km triangles keeps every pair of marker colours
-# at least 31 CAM02-UCS units apart under simulated deuteranopia, protanopia and tritanopia (reddish purple fell to 14
-# against the blue ERA circles under protanopia).  # Okabe-Ito, safe for colour-blind readers; each group also has its own shape
+# One colour per product across maniva maps (Okabe-Ito): RHoMIS blue #0072b2, ERA sky blue, tricot vermillion.
+SKYBLUE, VERMILLION, BLACK, YELLOW = "#56b4e9", "#d55e00", "#000000", "#f0e442"
+# Okabe-Ito colours, each with its own shape. Every pair of marker colours stays at least 30 CAM02-UCS units apart
+# under simulated deuteranopia, protanopia and tritanopia. Sky blue for ERA keeps it apart from RHoMIS blue in other
+# maniva maps (at least 22 units under every simulation).
 
 
 def eqearth(lon, lat):
@@ -96,7 +97,7 @@ ax.add_collection(PolyCollection(polys, facecolor="#f7f7f7", edgecolor="#4d4d4d"
 
 c = cells(s.latitude, s.longitude, s.observations)
 x, y = eqearth(c.lo, c.la)
-ax.scatter(x, y, s=area(c.n), color=BLUE, alpha=0.6, edgecolor="black", linewidth=0.25, zorder=3)
+ax.scatter(x, y, s=area(c.n), color=SKYBLUE, alpha=0.6, edgecolor="black", linewidth=0.25, zorder=3)
 # the three criteria, drawn at the ERA site (tricot coordinates are not published here)
 for col, marker, size, colour, edge, z in (("tricot_5km", "^", 40, BLACK, "white", 5), ("tricot_1km", "D", 34, VERMILLION, "black", 6),
                                           ("tricot_rhomis_cell", "s", 10, YELLOW, "black", 7)):
@@ -108,7 +109,7 @@ ax.set_xlim(ring[:, 0].min() - pad, ring[:, 0].max() + pad)
 ax.set_ylim(ring[:, 1].min() - pad, ring[:, 1].max() + pad)
 ax.set_aspect("equal")
 ax.axis("off")
-handles = [Line2D([], [], marker="o", linestyle="", markerfacecolor=BLUE, alpha=0.6, markeredgecolor="black", markeredgewidth=0.4,
+handles = [Line2D([], [], marker="o", linestyle="", markerfacecolor=SKYBLUE, alpha=0.6, markeredgecolor="black", markeredgewidth=0.4,
                   markersize=1.6 * np.sqrt(area(k)), label=f"{n(k)} ERA observations") for k in (10, 100, 1000)]
 for col, marker, size, colour, label in (
         ("tricot_1km", "D", 8, VERMILLION, "tricot trial within 1 km (0.009°)"),
@@ -157,11 +158,11 @@ top = top[["ERA product", "tricot crop", "ERA studies", "ERA observations"]]
 block = f"""<!-- summary:start -->
 ## At a glance
 
-![World map in the Equal Earth projection. Blue circles show where the {n(len(era))} ERA observations come from, at {n(len(s))} sites, mostly in Africa, with larger circles for more observations. Vermillion diamonds mark ERA sites with a tricot on-farm trial within 1 km, black triangles those with one within 5 km, and yellow squares those that share a 0.1 degree cell with a tricot trial site and RHoMIS households. The linked sites lie mostly in West Africa, Ethiopia, Kenya, Uganda and Tanzania, with a few in Southern Africa, Madagascar and India.](docs/coverage-map.png)
+![World map in the Equal Earth projection. Sky blue circles show where the {n(len(era))} ERA observations come from, at {n(len(s))} sites, mostly in Africa, with larger circles for more observations. Vermillion diamonds mark ERA sites with a tricot trial within 1 km, black triangles those with one within 5 km, and yellow squares those that share a 0.1 degree cell with a tricot trial site and RHoMIS households. The linked sites lie mostly in West Africa, Ethiopia, Kenya, Uganda and Tanzania, with a few in Southern Africa, Madagascar and India.](docs/coverage-map.png)
 
-**Where.** {n(len(era))} observations from {n(era.Code.nunique())} studies, at {n(len(s))} sites with coordinates. The blue circles are ERA.
+**Where.** {n(len(era))} observations from {n(era.Code.nunique())} studies, at {n(len(s))} sites with coordinates. The sky blue circles are ERA.
 
-**Linked to on-farm trials and households.** Every ERA site is matched by place to the on-farm trial sites of [tricot-data](https://github.com/AgrDataSci/tricot-data) and to the households of the [RHoMIS](https://doi.org/10.7910/DVN/WS38SA) survey in [socioeconomic-data](https://github.com/AgrDataSci/socioeconomic-data), under three criteria that keep the links within reach of the same community.
+**Linked to tricot trials and households.** Every ERA site is matched by place to the tricot trial sites of [tricot-data](https://github.com/AgrDataSci/tricot-data) and to the households of the [RHoMIS](https://doi.org/10.7910/DVN/WS38SA) survey in [socioeconomic-data](https://github.com/AgrDataSci/socioeconomic-data), under three criteria that keep the links within reach of the same community.
 
 {table(grp, ["ERA sites", "ERA studies", "ERA observations", "tricot trials", "ERA sites with a trial of the same crop"])}
 

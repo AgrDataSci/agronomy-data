@@ -13,7 +13,7 @@
 
 What happened to yield, soil, income and emissions when farmers or researchers changed a practice, across thousands of published studies, ready for you or your AI assistant to use. agronomy-data does not produce data. It redistributes data that others published, credits the people who produced them, and keeps the license each source chose.
 
-The first source is [ERA, Evidence for Resilient Agriculture](https://doi.org/10.7910/DVN/C3YBNN), compiled by Todd S. Rosenstock, Peter R. Steward and colleagues at the Alliance of Bioversity International and CIAT. It holds close to 200,000 treatment and control comparisons from 2,916 studies, mostly in Africa, on fertilizer, tillage, mulch, intercropping, agroforestry, water management, improved varieties, livestock feeding and more. Every ERA site is linked by place to the on-farm trial sites of [tricot-data](https://github.com/AgrDataSci/tricot-data) and to the farm households of [socioeconomic-data](https://github.com/AgrDataSci/socioeconomic-data), so you can read the effect of a practice next to how farmers ranked varieties nearby and who farms around the place. carob data are on the way, and data of the CGIAR Sustainable Farming program (formerly Excellence in Agronomy) will follow.
+The first source is [ERA, Evidence for Resilient Agriculture](https://doi.org/10.7910/DVN/C3YBNN), compiled by Todd S. Rosenstock, Peter R. Steward and colleagues at the Alliance of Bioversity International and CIAT. It holds close to 200,000 treatment and control comparisons from 2,916 studies, mostly in Africa, on fertilizer, tillage, mulch, intercropping, agroforestry, water management, improved varieties, livestock feeding and more. Every ERA site is linked by place to the tricot trial sites of [tricot-data](https://github.com/AgrDataSci/tricot-data) and to the farm households of [socioeconomic-data](https://github.com/AgrDataSci/socioeconomic-data), so you can read the effect of a practice next to how farmers ranked varieties nearby and who farms around the place. carob data are on the way, and data of the CGIAR Sustainable Farming program (formerly Excellence in Agronomy) will follow.
 
 This is the agronomy data layer of [maniva](https://github.com/AgrDataSci/maniva), the AgrDataSci open commons for agricultural research. It works on its own and with the other layers.
 
@@ -45,11 +45,11 @@ Before you ask, look at [what is available](AVAILABLE-DATA.md). The data are une
 <!-- summary:start -->
 ## At a glance
 
-![World map in the Equal Earth projection. Blue circles show where the 198,310 ERA observations come from, at 2,516 sites, mostly in Africa, with larger circles for more observations. Vermillion diamonds mark ERA sites with a tricot on-farm trial within 1 km, black triangles those with one within 5 km, and yellow squares those that share a 0.1 degree cell with a tricot trial site and RHoMIS households. The linked sites lie mostly in West Africa, Ethiopia, Kenya, Uganda and Tanzania, with a few in Southern Africa, Madagascar and India.](docs/coverage-map.png)
+![World map in the Equal Earth projection. Sky blue circles show where the 198,310 ERA observations come from, at 2,516 sites, mostly in Africa, with larger circles for more observations. Vermillion diamonds mark ERA sites with a tricot trial within 1 km, black triangles those with one within 5 km, and yellow squares those that share a 0.1 degree cell with a tricot trial site and RHoMIS households. The linked sites lie mostly in West Africa, Ethiopia, Kenya, Uganda and Tanzania, with a few in Southern Africa, Madagascar and India.](docs/coverage-map.png)
 
-**Where.** 198,310 observations from 2,916 studies, at 2,516 sites with coordinates. The blue circles are ERA.
+**Where.** 198,310 observations from 2,916 studies, at 2,516 sites with coordinates. The sky blue circles are ERA.
 
-**Linked to on-farm trials and households.** Every ERA site is matched by place to the on-farm trial sites of [tricot-data](https://github.com/AgrDataSci/tricot-data) and to the households of the [RHoMIS](https://doi.org/10.7910/DVN/WS38SA) survey in [socioeconomic-data](https://github.com/AgrDataSci/socioeconomic-data), under three criteria that keep the links within reach of the same community.
+**Linked to tricot trials and households.** Every ERA site is matched by place to the tricot trial sites of [tricot-data](https://github.com/AgrDataSci/tricot-data) and to the households of the [RHoMIS](https://doi.org/10.7910/DVN/WS38SA) survey in [socioeconomic-data](https://github.com/AgrDataSci/socioeconomic-data), under three criteria that keep the links within reach of the same community.
 
 | criterion | in degrees or km | how | ERA sites | ERA studies | ERA observations | tricot trials | ERA sites with a trial of the same crop |
 |---|---|---|---:|---:|---:|---:|---:|
@@ -79,11 +79,11 @@ ERA gives the effect of a practice against a control; tricot gives how farmers r
 
 ## Connections to other layers
 
-agronomy-data links every ERA site to the on-farm trials of tricot-data and to the households of socioeconomic-data, under the same rules in every maniva layer. [`LINKS.md`](LINKS.md) explains the rules and summarises each link table, and the tables are plain CSV in [`links/`](links), so you can open them in GitHub or a spreadsheet.
+agronomy-data links every ERA site to the tricot trials of tricot-data and to the households of socioeconomic-data, under the same rules in every maniva layer. [`LINKS.md`](LINKS.md) explains the rules and summarises each link table, and the tables are plain CSV in [`links/`](links), so you can open them in GitHub or a spreadsheet.
 
 ```mermaid
 flowchart LR
-  T["tricot-data<br/>on-farm trials<br/>trial_id, site_id"]
+  T["tricot-data<br/>tricot trials<br/>trial_id, site_id"]
   A["agronomy-data<br/>ERA studies<br/>Site.Key"]
   S["socioeconomic-data<br/>RHoMIS households<br/>0.1° cell, household id"]
   A -- "tricot site within 1 km or 5 km,<br/>or in the same 0.1° cell" --> T

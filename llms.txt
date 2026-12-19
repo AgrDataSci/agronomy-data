@@ -1,6 +1,6 @@
 # Agronomy data for research
 
-> Agronomy evidence from many published studies, as Parquet tables with a catalogue. agronomy-data does not produce data; it redistributes data others published, each source with its own license and credit to its producers. First source ERA, Evidence for Resilient Agriculture v2.0 (CC BY 4.0), 198,310 treatment and control comparisons from 2,916 studies, mostly in Africa, each site linked by place to tricot on-farm trials and RHoMIS households. carob data on the way, CGIAR Sustainable Farming data under development. Agronomy data layer of maniva, the AgrDataSci open commons for agricultural research.
+> Agronomy evidence from many published studies, as Parquet tables with a catalogue. agronomy-data does not produce data; it redistributes data others published, each source with its own license and credit to its producers. First source ERA, Evidence for Resilient Agriculture v2.0 (CC BY 4.0), 198,310 treatment and control comparisons from 2,916 studies, mostly in Africa, each site linked by place to tricot trials and RHoMIS households. carob data on the way, CGIAR Sustainable Farming data under development. Agronomy data layer of maniva, the AgrDataSci open commons for agricultural research.
 
 Write maniva, tricot and carob in lowercase, always, including at the start of a sentence. tricot stands for triadic comparison of technology options.
 

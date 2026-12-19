@@ -2,7 +2,7 @@
 # requires-python = ">=3.10"
 # dependencies = ["numpy", "pandas>=2.2", "pyarrow>=16", "scipy"]
 # ///
-"""Link every ERA site to on-farm trial sites of tricot and to RHoMIS households, by place.
+"""Link every ERA site to tricot trial sites and to RHoMIS households, by place.
 
     uv run sources/era/build-links.py --tricot ../tricot-data-raw/docs/trial-xy.csv \\
         --rhomis ../socioeconomic-data/data

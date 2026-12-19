@@ -6,7 +6,7 @@ maniva joins its data layers by place and, where people took part in both, by ho
 
 ```mermaid
 flowchart LR
-  T["tricot-data<br/>on-farm trials<br/>trial_id, site_id"]
+  T["tricot-data<br/>tricot trials<br/>trial_id, site_id"]
   A["agronomy-data<br/>ERA studies<br/>Site.Key"]
   S["socioeconomic-data<br/>RHoMIS households<br/>0.1° cell, household id"]
   A -- "tricot site within 1 km or 5 km,<br/>or in the same 0.1° cell" --> T

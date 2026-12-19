@@ -72,9 +72,9 @@ ERA rows are comparisons of means taken from papers, not plot records. Before po
 - **Place.** Most rows are from Africa, but Brazil, India, Mexico and 11 other countries also appear. `Latitude` and `Longitude` are WGS84, and `Buffer` gives the spatial uncertainty in metres (median 1 km, up to 700 km). ERA added `AEZ16` and `AEZ5` (FAO and IIASA agro-ecological zones), `Mean.Annual.Precip` (CHIRPS) and `Mean.Annual.Temp` (NASA POWER) from the coordinates; site values reported in the papers are in `MAP`, `MAT` and the soil columns. To fetch weather or soil with [environment-data](https://github.com/AgrDataSci/environment-data), build its `id`, `lat`, `lon` table from `Code`, `Latitude` and `Longitude`, one row per site.
 - **Other sources.** ERA rows are not on carob's variable names and units. When carob data arrive in agronomy-data, keep the two apart unless the user asks to combine them and you say how.
 
-## Step 4. Links to on-farm trials and households
+## Step 4. Links to tricot trials and households
 
-Every ERA site, one `Site.Key`, is linked by place to the tricot on-farm trial sites of [tricot-data](https://github.com/AgrDataSci/tricot-data) and to the RHoMIS households of [socioeconomic-data](https://github.com/AgrDataSci/socioeconomic-data). The tables are in `sources/era/links/` and join to the ERA rows on `Site.Key`.
+Every ERA site, one `Site.Key`, is linked by place to the tricot trial sites of [tricot-data](https://github.com/AgrDataSci/tricot-data) and to the RHoMIS households of [socioeconomic-data](https://github.com/AgrDataSci/socioeconomic-data). The tables are in `sources/era/links/` and join to the ERA rows on `Site.Key`.
 
 Three criteria keep the links within reach of the same community. Each is reported on its own.
 
