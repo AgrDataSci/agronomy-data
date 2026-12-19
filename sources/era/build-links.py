@@ -46,6 +46,7 @@ from scipy.spatial import cKDTree
 
 HERE = Path(__file__).resolve().parent
 OUT = HERE / "links"
+SHARED = HERE.parents[1] / "links"  # cross-layer link tables in the shared maniva format
 EARTH = 6371.0088
 NEAR_KM, LOCAL_KM = 1, 5
 CELL_DEG = 0.1
@@ -126,7 +127,7 @@ def main():
     i = L[i]
     site_cell_all = cell_of(sites.latitude, sites.longitude)
     tp = pd.DataFrame({"s": i, "Site.Key": sites["Site.Key"].values[i], "trial_id": t.trial_id.values[j],
-                       "site_id": t.site_id.values[j], "tricot_crop": t.crop_name.values[j],
+                       "site_id": t.site_id.values[j], "tricot_crop": t.crop_name.values[j], "iso3": t.country.values[j],
                        "trial_type": t.data_type.values[j], "km": d.round(2), "deg": (d / KM_PER_DEG).round(4)})
     tp["within_1km"] = tp.km <= NEAR_KM
     tp["within_5km"] = tp.km <= LOCAL_KM
@@ -188,6 +189,28 @@ def main():
     old = OUT / "era_rhomis_cells.parquet"
     if old.exists():
         old.unlink()
+    for f in ("era_sites", "era_tricot_sites"):  # a CSV beside every Parquet table
+        pd.read_parquet(OUT / f"{f}.parquet").to_csv(OUT / f"{f}.csv", index=False)
+
+    # cross-layer link tables, shared maniva format (see LINKS.md)
+    SHARED.mkdir(exist_ok=True)
+    b = lambda x: x.map({True: "true", False: "false"})
+    et = pd.DataFrame({
+        "from_layer": "agronomy-data", "from_source": "era", "from_id": tp["Site.Key"],
+        "to_layer": "tricot-data", "to_source": "tricot", "to_id": tp.site_id, "to_trial_id": tp.trial_id,
+        "by_id": "", "within_1km": b(tp.within_1km), "within_5km": b(tp.within_5km), "same_cell": b(tp.same_cell),
+        "km": tp.km, "deg": tp.deg, "same_crop": b(tp.same_crop), "crop": tp.tricot_crop, "iso3": tp.iso3, "households": "",
+    }).sort_values(["from_id", "km", "to_id"])
+    et.to_csv(SHARED / "era-tricot.csv", index=False)
+    rs = sites[sites.rhomis_households > 0]
+    er = pd.DataFrame({
+        "from_layer": "agronomy-data", "from_source": "era", "from_id": rs["Site.Key"],
+        "to_layer": "socioeconomic-data", "to_source": "rhomis",
+        "to_id": rs.rhomis_cell_lat.map("{:.1f}".format) + " " + rs.rhomis_cell_lon.map("{:.1f}".format), "to_trial_id": "",
+        "by_id": "", "within_1km": "", "within_5km": "", "same_cell": "true", "km": "", "deg": "",
+        "same_crop": b(rs.rhomis_households_same_crop > 0), "crop": "", "iso3": rs.iso3, "households": rs.rhomis_households,
+    }).sort_values("from_id")
+    er.to_csv(SHARED / "era-rhomis.csv", index=False)
 
     print(f"tricot trials {t.trial_id.nunique()} of {n_all} used, {len(t):,} sites with coordinates")
     for c in ("location_within_5km", "tricot_1km", "tricot_5km", "tricot_rhomis_cell"):

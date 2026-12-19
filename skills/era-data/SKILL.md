@@ -52,7 +52,7 @@ d = pd.read_parquet(url, columns=["dataset_id", "license", "Code", "Country", "P
 maize_n = d[d["Product.Simple"].str.contains("Maize", na=False) & d["PrName"].str.contains("Inorganic Fertilizer", na=False)]
 ```
 
-ERA joins several products or practices in one cell with `-` (an intercrop is `Cowpea-Maize`) and the countries of a multi-country study with `..`.
+If Parquet cannot be read, `sources/era/data/era_compiled.csv.gz` holds the same table as gzipped CSV, and every link table has a CSV twin. ERA joins several products or practices in one cell with `-` (an intercrop is `Cowpea-Maize`) and the countries of a multi-country study with `..`.
 
 **If the download fails.** Some assistants run code in a sandbox that cannot reach GitHub. Say so plainly, give the user the exact command to run on their own computer, and stop. Never estimate or invent values. While the repository is private, downloads need a `GITHUB_TOKEN` with read access.
 
@@ -89,6 +89,7 @@ The 1 km criterion is part of the 5 km one, but the cell criterion is not nested
 | File | One row per | Use it for |
 |---|---|---|
 | `era_sites.parquet` | ERA site | The three criteria (`tricot_1km`, `tricot_5km`, `tricot_rhomis_cell`), and for each the trial sites, trials and same-crop trial sites (`tricot_sites_1km`, `tricot_trials_1km`, `tricot_sites_same_crop_1km`, then `_5km` and `_cell`), the nearest trial site (`nearest_tricot_km`, `nearest_tricot_deg`), and the RHoMIS households of the site's 0.1 degree cell (`rhomis_cell_lat`, `rhomis_cell_lon`, `rhomis_households`, `rhomis_households_same_crop`) |
+| `links/era-tricot.csv`, `links/era-rhomis.csv` | One link | The same links in the shared maniva format, the one every layer uses (see `LINKS.md`) |
 | `era_tricot_sites.parquet` | ERA site and tricot trial site within 5 km or in the same cell | `trial_id` and `site_id` of tricot-data, `tricot_crop`, distance `km` and `deg`, `within_1km`, `within_5km`, `same_cell`, `same_crop` |
 
 Read them with care.

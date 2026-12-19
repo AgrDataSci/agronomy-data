@@ -13,6 +13,7 @@ Read AVAILABLE-DATA.md first, then SKILL.md. Load only the rows and columns a qu
 - [AGENTS.md](https://raw.githubusercontent.com/AgrDataSci/agronomy-data/main/AGENTS.md): short instructions for AI agents
 - [DATA-LICENSES.md](https://raw.githubusercontent.com/AgrDataSci/agronomy-data/main/DATA-LICENSES.md): licenses and what they require
 - [studies.csv](https://raw.githubusercontent.com/AgrDataSci/agronomy-data/main/sources/era/catalogue/studies.csv): one row per ERA study with first author, year, journal, DOI, countries, products, practices and outcomes
+- [LINKS.md](https://raw.githubusercontent.com/AgrDataSci/agronomy-data/main/LINKS.md): the links to tricot-data and socioeconomic-data, their rules and the link tables in links/ (CSV)
 - [era_sites.parquet](https://raw.githubusercontent.com/AgrDataSci/agronomy-data/main/sources/era/links/era_sites.parquet): each ERA site linked by place to tricot trial sites and RHoMIS households
 - [era_compiled.parquet](https://raw.githubusercontent.com/AgrDataSci/agronomy-data/main/sources/era/data/era_compiled.parquet): the ERA observations
 

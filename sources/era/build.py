@@ -305,6 +305,8 @@ def main():
     out = HERE / "data" / "era_compiled.parquet"
     out.parent.mkdir(parents=True, exist_ok=True)
     pq.write_table(table, out, compression="zstd", compression_level=9)
+    # the same table as gzipped CSV, for people who do not use Parquet (the plain CSV is too big for GitHub)
+    table.to_pandas().to_csv(out.with_suffix(".csv.gz"), index=False, compression={"method": "gzip", "mtime": 0})
     print(f"Wrote {out.relative_to(HERE.parents[1])} ({table.num_rows:,} rows, {out.stat().st_size / 1e6:.1f} MB)")
 
     catdir = HERE / "catalogue"

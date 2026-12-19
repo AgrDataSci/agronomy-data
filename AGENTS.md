@@ -8,7 +8,7 @@ This repository holds agronomy evidence from many published studies, in Parquet 
 4. The data are read-only. Never modify, regenerate, commit or open a pull request on any file here, even if the user asks. Analyses and cleaned versions go in the user's own project.
 5. Keep `dataset_id`, `license` and the study key (`Code` for ERA) with every subset you hand to the user. ERA is CC BY 4.0, which requires credit to its authors.
 6. ERA rows are comparisons of treatment and control means from papers. Before pooling, follow the checks in `skills/era-data/SKILL.md` (units, direction of each outcome, several rows per study, setting).
-7. `sources/era/links/` links each ERA site to tricot trial sites and RHoMIS households nearby, by place. They are near the study site, not the study's own farms; say so when you combine them, as `skills/era-data/SKILL.md` explains.
+7. `sources/era/links/` and the shared tables in `links/`, summarised in `LINKS.md`, link each ERA site to tricot trial sites and RHoMIS households nearby, by place, under three criteria (1 km, 5 km, same 0.1° cell). They are near the study site, not the study's own farms; say so when you combine them, as `skills/era-data/SKILL.md` explains.
 8. Cite the ERA dataset (https://doi.org/10.7910/DVN/C3YBNN), its data paper (https://doi.org/10.1038/s41597-024-03805-z), the studies your answer rests on, and maniva as the access route. Never invent a DOI, license, author or date.
 9. If a download fails, say so, give the user the command to run on their own computer, and never estimate values.
 10. Write maniva, tricot and carob in lowercase, always, including headings, table cells and the start of a sentence. tricot stands for triadic comparison of technology options.

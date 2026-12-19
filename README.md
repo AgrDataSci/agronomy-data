@@ -77,6 +77,21 @@ Distances are great-circle distances, in km and in degrees of arc (1° is about 
 ERA gives the effect of a practice against a control; tricot gives how farmers ranked varieties nearby; RHoMIS gives who farms around the place. [`sources/era/links/`](sources/era/links) holds the links, and the [era-data skill](skills/era-data/SKILL.md) explains how to use them.
 <!-- summary:end -->
 
+## Connections to other layers
+
+agronomy-data links every ERA site to the on-farm trials of tricot-data and to the households of socioeconomic-data, under the same rules in every maniva layer. [`LINKS.md`](LINKS.md) explains the rules and summarises each link table, and the tables are plain CSV in [`links/`](links), so you can open them in GitHub or a spreadsheet.
+
+```mermaid
+flowchart LR
+  T["tricot-data<br/>on-farm trials<br/>trial_id, site_id"]
+  A["agronomy-data<br/>ERA studies<br/>Site.Key"]
+  S["socioeconomic-data<br/>RHoMIS households<br/>0.1° cell, household id"]
+  A -- "tricot site within 1 km or 5 km,<br/>or in the same 0.1° cell" --> T
+  A -- "RHoMIS households in<br/>the same 0.1° cell" --> S
+  S -- "same 0.1° cell, or the trial<br/>participant's own household" --> T
+```
+
+
 ---
 
 *The rest of this page is for people who work with the files and code directly.*
@@ -97,10 +112,12 @@ ERA gives the effect of a practice against a control; tricot gives how farmers r
 |---|---|
 | [`AVAILABLE-DATA.md`](AVAILABLE-DATA.md) | What the data cover, for people and agents, regenerated at every build |
 | [`sources/era/data/era_compiled.parquet`](sources/era/data/era_compiled.parquet) | The ERA observations, one comparison per row |
+| [`sources/era/data/era_compiled.csv.gz`](sources/era/data/era_compiled.csv.gz) | The same table as gzipped CSV (186 MB unzipped), for spreadsheets and tools that do not read Parquet |
+| [`links/`](links) and [`LINKS.md`](LINKS.md) | The links to tricot-data and socioeconomic-data in the shared maniva format, as CSV, and their summary |
 | [`sources/era/catalogue/studies.csv`](sources/era/catalogue/studies.csv) | One row per study with its first author, year, journal, DOI, countries, products, practices and outcomes |
 | [`sources/era/catalogue/`](sources/era/catalogue) | ERA's field descriptions, code tables for practices, outcomes and products, bibliography and search terms |
-| [`sources/era/links/era_sites.parquet`](sources/era/links/era_sites.parquet) | One row per ERA site with the three link criteria (tricot trial within 1 km, within 5 km, and tricot and RHoMIS in the same 0.1 degree cell), their counts and how many grow the same crop |
-| [`sources/era/links/era_tricot_sites.parquet`](sources/era/links/era_tricot_sites.parquet) | Each ERA site and tricot trial site within 5 km or in the same 0.1 degree cell, by `trial_id` and `site_id`, with the distance in km and degrees and whether the crop is the same |
+| [`sources/era/links/era_sites.parquet`](sources/era/links/era_sites.parquet), [`.csv`](sources/era/links/era_sites.csv) | One row per ERA site with the three link criteria (tricot trial within 1 km, within 5 km, and tricot and RHoMIS in the same 0.1 degree cell), their counts and how many grow the same crop |
+| [`sources/era/links/era_tricot_sites.parquet`](sources/era/links/era_tricot_sites.parquet), [`.csv`](sources/era/links/era_tricot_sites.csv) | Each ERA site and tricot trial site within 5 km or in the same 0.1 degree cell, by `trial_id` and `site_id`, with the distance in km and degrees and whether the crop is the same |
 | [`sources/era/links/era-crops.csv`](sources/era/links/era-crops.csv) | ERA products matched to tricot and RHoMIS crop names |
 
 Every row of the data carries `dataset_id` and `license`.
@@ -128,7 +145,7 @@ The second command writes `maize_mulch.parquet` and `maize_mulch.citations.md`, 
 
 **Skills alone.** Link or copy `skills/era-data` into `~/.claude/skills/`, `~/.agents/skills/` or `~/.gemini/skills/`, or zip it to upload it to a chat app.
 
-**R users.** Read the Parquet file with `nanoparquet::read_parquet()` or `arrow::read_parquet()`. The ERA team also maintains the R packages ERAg and ERAgON, described on [Dataverse](https://doi.org/10.7910/DVN/C3YBNN).
+**R users.** Read the Parquet file with `nanoparquet::read_parquet()` or `arrow::read_parquet()`, or the gzipped CSV with `read.csv()`. **Spreadsheet users.** Every table is also a CSV. Unzip `era_compiled.csv.gz` first. The ERA team also maintains the R packages ERAg and ERAgON, described on [Dataverse](https://doi.org/10.7910/DVN/C3YBNN).
 
 ## How it is built
 
@@ -139,6 +156,7 @@ uv run sources/era/build.py --input path/to/dataverse_files
 uv run sources/era/available.py
 uv run sources/era/build-links.py --tricot ../tricot-data-raw/docs/trial-xy.csv --rhomis ../socioeconomic-data/data
 uv run sources/era/readme-summary.py
+uv run sources/links-md.py
 ```
 
 The links use the trial and site ids of tricot-data-raw, the source of tricot-data, and only trials released or ready for release. Rerun `build-links.py` after each tricot-data release. The compiled table on Dataverse needs its file format repaired before it can be read. No value is changed, and [`sources/era/README.md`](sources/era/README.md) explains each step and how it is checked.

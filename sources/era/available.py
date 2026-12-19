@@ -189,7 +189,9 @@ def main():
         "| ERA's definitions and hierarchies of practices, outcomes and products |",
         "| [`sources/era/catalogue/bibliography.csv`](sources/era/catalogue/bibliography.csv) | ERA's bibliography, first author, year, journal and DOI |",
         "| [`sources/era/catalogue/search_terms.csv`](sources/era/catalogue/search_terms.csv) | The literature search terms ERA used |",
-        "| [`sources/era/links/`](sources/era/links) | Each ERA site linked by place to tricot on-farm trial sites and RHoMIS households |",
+        "| [`sources/era/data/era_compiled.csv.gz`](sources/era/data/era_compiled.csv.gz) | The observations as gzipped CSV |",
+        "| [`sources/era/links/`](sources/era/links) | Each ERA site linked by place to tricot on-farm trial sites and RHoMIS households, as Parquet and CSV |",
+        "| [`links/`](links), [`LINKS.md`](LINKS.md) | The links in the shared maniva format, and their rules |",
         "",
     ]
     (ROOT / "AVAILABLE-DATA.md").write_text("\n".join(lines))
