@@ -1,0 +1,60 @@
+{
+  "dataset_id": "era-v2.0",
+  "title": "Evidence for Resilient Agriculture Dataset",
+  "version": "2.0",
+  "doi": "10.7910/DVN/C3YBNN",
+  "license": "CC-BY-4.0",
+  "source_md5": {
+    "01a. ERA_Compiled_2025.csv": "783736f0394a1ce7a3f4f13be96f136e",
+    "02a. ERA_Bibliography.csv": "d5d1b55154bbf4fc628cba719b33440c",
+    "ERA_Compiled_Fields.csv": "be93e725481a9d97e56dac51b2c7536a",
+    "Practice_Codes.csv": "7b141a20d793eacb68b718456d615dd8",
+    "Outcome_Codes.csv": "1291541138929e19f5ed41e60083606f",
+    "EU_Codes.csv": "2519a9e370f0b4f7abd074f1536646b4",
+    "ERA_Search_Terms.csv": "ec80a016977bb33790bbc238047553fe"
+  },
+  "built": "2026-12-19",
+  "compiled_table": {
+    "lines_cp1252": 775,
+    "rows_rejoined_at_semicolons": 18234,
+    "rows_with_quote_marks_restored": 8,
+    "line_breaks_restored": 32,
+    "rows": 198310,
+    "columns": 139,
+    "file": "sources/era/data/era_compiled.parquet",
+    "bytes": 7208094
+  },
+  "studies": 2916,
+  "small_tables": {
+    "bibliography.csv": {
+      "source": "02a. ERA_Bibliography.csv",
+      "rows": 2918,
+      "lines_cp1252": 1
+    },
+    "fields.csv": {
+      "source": "ERA_Compiled_Fields.csv",
+      "rows": 106,
+      "lines_cp1252": 5
+    },
+    "practice_codes.csv": {
+      "source": "Practice_Codes.csv",
+      "rows": 174,
+      "lines_cp1252": 8
+    },
+    "outcome_codes.csv": {
+      "source": "Outcome_Codes.csv",
+      "rows": 115,
+      "lines_cp1252": 0
+    },
+    "product_codes.csv": {
+      "source": "EU_Codes.csv",
+      "rows": 359,
+      "lines_cp1252": 3
+    },
+    "search_terms.csv": {
+      "source": "ERA_Search_Terms.csv",
+      "rows": 19,
+      "lines_cp1252": 0
+    }
+  }
+}

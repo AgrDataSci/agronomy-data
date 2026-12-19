@@ -1,0 +1,85 @@
+{
+  "title": "Agronomy data for research. AI-ready access to published evidence on farming practices",
+  "upload_type": "software",
+  "version": "0.1.0",
+  "description": "<p>Provides published agronomy evidence from many studies as analysis-ready Parquet tables, with AI agent skills and Python scripts that find, load, check and cite the data. agronomy-data does not produce data. It redistributes data that others published, keeps the license of each source and credits the people who produced the data.</p><p>The first source is ERA, Evidence for Resilient Agriculture, version 2.0 (Rosenstock et al., Harvard Dataverse, <a href=\"https://doi.org/10.7910/DVN/C3YBNN\">doi:10.7910/DVN/C3YBNN</a>, CC BY 4.0): 198,310 treatment and control comparisons from 2,916 published studies, mostly in Africa, on how practices such as fertilizer, tillage, mulch, intercropping, agroforestry, water management and improved varieties change yield, soil, income, costs and emissions. The published ERA table could not be read as released, and the build repairs its file format without changing any value, recording every step.</p><p>Every ERA site is linked by place to the tricot trial sites of tricot-data, by trial and site identifier, and to the RHoMIS farm households of socioeconomic-data, so the effect of a practice can be read next to how farmers ranked varieties nearby and who farms around the place.</p><p>The software works as a standalone tool and serves as the agronomy data layer of <a href=\"https://github.com/AgrDataSci/maniva\">maniva</a>, an open commons for agricultural research. carob data are on the way. The ERA data in this record are under CC BY 4.0 and the code under the MIT license. Cite the ERA dataset, its data paper and the studies your result rests on for any value you use.</p>",
+  "creators": [
+    {
+      "name": "de Sousa, Kauê",
+      "affiliation": "Bioversity International",
+      "orcid": "0000-0002-7571-7845"
+    },
+    {
+      "name": "Youngberg, Brayden",
+      "affiliation": "Bioversity International",
+      "orcid": "0009-0008-0103-0208"
+    },
+    {
+      "name": "Laporte, Marie-Angélique",
+      "affiliation": "Bioversity International",
+      "orcid": "0000-0002-8461-9745"
+    }
+  ],
+  "license": "cc-by-4.0",
+  "access_right": "open",
+  "language": "eng",
+  "keywords": [
+    "agronomy",
+    "agricultural research data",
+    "evidence synthesis",
+    "farming practices",
+    "climate-resilient agriculture",
+    "ERA",
+    "tricot",
+    "on-farm testing",
+    "RHoMIS",
+    "household surveys",
+    "AI-ready documentation",
+    "agent skills",
+    "maniva"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/AgrDataSci/agronomy-data",
+      "relation": "isSupplementTo",
+      "scheme": "url",
+      "resource_type": "software"
+    },
+    {
+      "identifier": "10.5281/zenodo.24011051",
+      "relation": "isPartOf",
+      "scheme": "doi",
+      "resource_type": "software"
+    },
+    {
+      "identifier": "10.7910/DVN/C3YBNN",
+      "relation": "isDerivedFrom",
+      "scheme": "doi",
+      "resource_type": "dataset"
+    },
+    {
+      "identifier": "10.1038/s41597-024-03805-z",
+      "relation": "references",
+      "scheme": "doi",
+      "resource_type": "publication-article"
+    },
+    {
+      "identifier": "10.5281/zenodo.17112491",
+      "relation": "references",
+      "scheme": "doi",
+      "resource_type": "dataset"
+    },
+    {
+      "identifier": "10.7910/DVN/WS38SA",
+      "relation": "references",
+      "scheme": "doi",
+      "resource_type": "dataset"
+    },
+    {
+      "identifier": "https://github.com/AgrDataSci/socioeconomic-data",
+      "relation": "references",
+      "scheme": "url",
+      "resource_type": "software"
+    }
+  ]
+}

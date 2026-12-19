@@ -1,0 +1,202 @@
+# /// script
+# requires-python = ">=3.10"
+# dependencies = ["pandas>=2.2", "pyarrow>=16"]
+# ///
+"""Write AVAILABLE-DATA.md at the repository root from the ERA tables.
+
+    uv run sources/era/available.py
+
+Run it after sources/era/build.py. Every number on the page comes from
+sources/era/data/era_compiled.parquet and sources/era/catalogue/.
+"""
+
+import json
+from pathlib import Path
+
+import pandas as pd
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+
+# ISO 3166-1 alpha-3 codes of African countries and territories
+AFRICA = set("""DZA AGO BEN BWA BFA BDI CPV CMR CAF TCD COM COD COG CIV DJI EGY GNQ ERI SWZ ETH GAB GMB GHA
+GIN GNB KEN LSO LBR LBY MDG MWI MLI MRT MUS MAR MOZ NAM NER NGA RWA STP SEN SYC SLE SOM ZAF SSD SDN TZA
+TGO TUN UGA ZMB ZWE ESH REU MYT SHN""".split())
+# Rows whose ISO code is missing in ERA v2.0
+NAME_TO_ISO = {"India": "IND", "Bangladesh": "BGD", "Nepal": "NPL"}
+
+
+def tokens(s):
+    """Split ERA multi-value cells, which use '..' (and in a few cells '.') between values."""
+    return s.fillna("").str.replace("..", ".", regex=False).str.split(".")
+
+
+def fmt(n):
+    return f"{int(n):,}"
+
+
+def table(df, cols, align):
+    head = "| " + " | ".join(cols) + " |"
+    rule = "|" + "|".join("---:" if a == "r" else "---" for a in align) + "|"
+    body = ["| " + " | ".join(str(v) for v in r) + " |" for r in df[cols].itertuples(index=False)]
+    return "\n".join([head, rule, *body])
+
+
+def by_token(d, col, label, top=None, split=True):
+    """Count observations and studies per value. ERA joins several products or practices with '-'."""
+    t = d[["Code", col]].copy()
+    t[col] = t[col].fillna("")
+    if split:
+        t[col] = t[col].str.split("-")
+        t = t.explode(col)
+    t = t[t[col].str.strip() != ""]
+    g = t.groupby(col).agg(observations=("Code", "size"), studies=("Code", "nunique")).reset_index()
+    g = g.sort_values(["observations", "studies"], ascending=False)
+    if top:
+        g = g.head(top)
+    g["observations"] = g["observations"].map(fmt)
+    g["studies"] = g["studies"].map(fmt)
+    return table(g.rename(columns={col: label}), [label, "observations", "studies"], "lrr")
+
+
+def main():
+    d = pd.read_parquet(HERE / "data" / "era_compiled.parquet")
+    man = json.loads((HERE / "catalogue" / "manifest.json").read_text())
+    n_obs, n_studies = len(d), d["Code"].nunique()
+
+    # countries, counting multi-country rows once for each country
+    iso = tokens(d["ISO.3166.1.alpha.3"])
+    iso = [x if x != [""] else [NAME_TO_ISO.get(c, "")] for x, c in zip(iso, d["Country"].fillna(""))]
+    names = tokens(d["Country"])
+    cc = pd.DataFrame({"Code": d["Code"], "iso": iso, "name": names}).explode(["iso", "name"]) \
+        if all(len(a) == len(b) for a, b in zip(iso, names)) else None
+    if cc is None:  # lengths differ in a few cells; fall back to ISO codes alone
+        cc = pd.DataFrame({"Code": d["Code"], "iso": iso}).explode("iso")
+        cc["name"] = cc["iso"]
+    cc = cc[cc["iso"] != ""]
+    countries = cc.groupby("iso").agg(name=("name", "first"), observations=("Code", "size"),
+                                      studies=("Code", "nunique")).reset_index()
+    countries = countries.sort_values("observations", ascending=False)
+    countries["region"] = countries["iso"].map(lambda x: "Africa" if x in AFRICA else "outside Africa")
+    n_countries = countries["iso"].nunique()
+    outside = countries[countries["region"] == "outside Africa"]
+    rows_outside = d.index[[any(i and i not in AFRICA for i in x) for x in iso]]
+    no_country = int(d["Country"].isna().sum())
+
+    years = pd.to_numeric(d["M.Year.Start"], errors="coerce")
+    not_year = years > 2100
+    n_not_year, s_not_year = int(not_year.sum()), d.loc[not_year, "Code"].nunique()
+    years = years[~not_year]
+    pub = pd.to_numeric(d["Date"], errors="coerce")
+    coords = d[["Latitude", "Longitude"]].notna().all(axis=1)
+
+    site = d["Site.Type"].fillna("not recorded")
+    site_g = site.value_counts().rename_axis("setting").reset_index(name="observations")
+    big = site_g[site_g["observations"] >= 200].copy()
+    small = site_g[site_g["observations"] < 200]
+    if len(small):
+        big = pd.concat([big, pd.DataFrame({"setting": [f"{len(small)} combined settings, such as Farm..Station"],
+                                            "observations": [small["observations"].sum()]})])
+    big["observations"] = big["observations"].map(fmt)
+
+    ver = d.groupby("Version").agg(observations=("Code", "size"), studies=("Code", "nunique")).reset_index()
+    ver = ver.sort_values("Version")
+    ver["observations"] = ver["observations"].map(fmt)
+    ver["studies"] = ver["studies"].map(fmt)
+
+    top_c = countries.head(25).copy()
+    top_c["observations"] = top_c["observations"].map(fmt)
+    top_c["studies"] = top_c["studies"].map(fmt)
+
+    ct = man["compiled_table"]
+    lines = [
+        "# Available data",
+        "",
+        "*Generated by [`sources/era/available.py`](sources/era/available.py) from the tables, with the build date in "
+        "[`manifest.json`](sources/era/catalogue/manifest.json). Do not edit by hand.*",
+        "",
+        "This page says what agronomy-data holds, so you can judge whether it fits your question before loading anything. "
+        "For one row per study, with its first author, year, journal, DOI, countries, products, practices and outcomes, open "
+        "[`sources/era/catalogue/studies.csv`](sources/era/catalogue/studies.csv).",
+        "",
+        "## In short",
+        "",
+        f"- **{fmt(n_obs)} observations** from **{fmt(n_studies)} published studies**, compiled by "
+        "[ERA, Evidence for Resilient Agriculture](https://doi.org/10.7910/DVN/C3YBNN), version 2.0.",
+        "- Each observation compares a treatment with a control from the same study, for one outcome, with the control mean "
+        "(`MeanC`), the treatment mean (`MeanT`) and the log response ratio (`yi`).",
+        f"- **{n_countries} countries**. Most studies are in Africa. {fmt(len(rows_outside))} observations come from "
+        f"{len(outside)} countries outside Africa, led by "
+        + ", ".join(f"{r.name} ({fmt(r.observations)})" for r in outside.head(3).itertuples()) + ".",
+        f"- Publication years {int(pub.min())} to {int(pub.max())}; measurements from {int(years.min())} to {int(years.max())}. "
+        f"{n_not_year} observations in {s_not_year} studies hold a `M.Year.Start` that is not a year, such as 9999.",
+        f"- {coords.mean():.0%} of observations have site coordinates.",
+        "- License CC BY 4.0 for every row. Credit the ERA authors, as [DATA-LICENSES.md](DATA-LICENSES.md) explains.",
+        "- carob data are on the way. CGIAR Sustainable Farming data are under development.",
+        "",
+        "## By country",
+        "",
+        "The 25 countries with the most observations. A study across several countries counts once in each.",
+        "",
+        table(top_c, ["name", "iso", "region", "observations", "studies"], "lllrr"),
+        "",
+        f"{no_country} observations have no country recorded.",
+        "",
+        "## By product",
+        "",
+        "The 30 products (crops, animals, trees) with the most observations, from `Product.Simple`. An intercrop such as "
+        "`Cowpea-Maize` counts once for each product.",
+        "",
+        by_token(d.assign(P=d["Product.Simple"]), "P", "product", 30),
+        "",
+        "## By practice",
+        "",
+        "Practices that differ between treatment and control, from `PrName`. A comparison of several practices counts once for each.",
+        "",
+        by_token(d, "PrName", "practice", 30),
+        "",
+        "## By outcome",
+        "",
+        "Outcome indicators from `Out.Ind`, grouped by pillar in `Out.Pillar` (productivity, resilience, mitigation).",
+        "",
+        by_token(d, "Out.Ind", "outcome", split=False),
+        "",
+        "## By setting",
+        "",
+        "Where the experiments ran, from `Site.Type`. Labels differ between the extraction rounds below.",
+        "",
+        table(big, ["setting", "observations"], "lr"),
+        "",
+        "## By extraction round",
+        "",
+        "`Version` names the round in which ERA extracted the data. ERA's field descriptions give 2018 and 2020 as the v1 "
+        "rounds. `skinny_cow_2022` holds animal studies, and `industrious_elephant_2023` holds crop studies, including those "
+        "published after 2018. Column use and labels differ between rounds, for example in `Site.Type`.",
+        "",
+        table(ver, ["Version", "observations", "studies"], "lrr"),
+        "",
+        "## Files",
+        "",
+        "| File | What it holds |",
+        "|---|---|",
+        f"| [`sources/era/data/era_compiled.parquet`](sources/era/data/era_compiled.parquet) | The observations, {fmt(n_obs)} rows and "
+        f"{ct['columns']} ERA columns, plus `dataset_id` and `license` |",
+        "| [`sources/era/catalogue/studies.csv`](sources/era/catalogue/studies.csv) | One row per study, the finding aid |",
+        "| [`sources/era/catalogue/fields.csv`](sources/era/catalogue/fields.csv) | ERA's description of each column |",
+        "| [`sources/era/catalogue/column_types.csv`](sources/era/catalogue/column_types.csv) | The type of each column in the Parquet file |",
+        "| [`sources/era/catalogue/practice_codes.csv`](sources/era/catalogue/practice_codes.csv), "
+        "[`outcome_codes.csv`](sources/era/catalogue/outcome_codes.csv), [`product_codes.csv`](sources/era/catalogue/product_codes.csv) "
+        "| ERA's definitions and hierarchies of practices, outcomes and products |",
+        "| [`sources/era/catalogue/bibliography.csv`](sources/era/catalogue/bibliography.csv) | ERA's bibliography, first author, year, journal and DOI |",
+        "| [`sources/era/catalogue/search_terms.csv`](sources/era/catalogue/search_terms.csv) | The literature search terms ERA used |",
+        "| [`sources/era/data/era_compiled.csv.gz`](sources/era/data/era_compiled.csv.gz) | The observations as gzipped CSV |",
+        "| [`sources/era/links/`](sources/era/links) | Each ERA site linked by place to tricot trial sites and RHoMIS households, as Parquet and CSV |",
+        "| [`links/`](links), [`LINKS.md`](LINKS.md) | The links in the shared maniva format, and their rules |",
+        "",
+    ]
+    (ROOT / "AVAILABLE-DATA.md").write_text("\n".join(lines))
+    print(f"Wrote AVAILABLE-DATA.md ({n_obs:,} observations, {n_studies:,} studies, {n_countries} countries)")
+
+
+if __name__ == "__main__":
+    main()

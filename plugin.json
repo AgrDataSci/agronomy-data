@@ -1,0 +1,11 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "agronomy-data",
+  "version": "0.1.0",
+  "description": "Published agronomy evidence from many studies, starting with ERA (Evidence for Resilient Agriculture), with per-source licenses and citations. The agronomy data layer of maniva.",
+  "author": { "name": "AgrDataSci" },
+  "homepage": "https://github.com/AgrDataSci/agronomy-data",
+  "repository": "https://github.com/AgrDataSci/agronomy-data",
+  "license": "MIT",
+  "keywords": ["agronomy", "farming practices", "ERA", "evidence synthesis", "agriculture", "maniva"]
+}

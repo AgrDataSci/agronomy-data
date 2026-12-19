@@ -221,3 +221,8 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# agronomy-data
+.DS_Store
+input/
+raw/
