@@ -40,7 +40,7 @@ Before you ask, look at [what is available](AVAILABLE-DATA.md). The data are une
 | An assistant installed on your computer for programming, such as Claude Code or Codex | The same, and it can run the helper script directly ([Install](#install)) |
 | No AI assistant | Run the helper script in Python, or read the Parquet file in Python or R ([Install](#install)) |
 
-**Status.** The repository is private while we prepare it, so the link works only for the team for now. agronomy-data uses the same kind of files as [tricot-data](https://github.com/AgrDataSci/tricot-data), which works in Claude and ChatGPT. We will test agronomy-data with both before it goes public.
+**Status.** Under construction. agronomy-data uses the same kind of files as [tricot-data](https://github.com/AgrDataSci/tricot-data), which works in Claude and ChatGPT, and we are testing it with both.
 
 <!-- summary:start -->
 ## At a glance
@@ -141,7 +141,7 @@ uv run skills/era-data/scripts/get_data.py --country Kenya --product Maize --pra
     --out maize_mulch.parquet
 ```
 
-The second command writes `maize_mulch.parquet` and `maize_mulch.citations.md`, which cites the ERA dataset, its data paper and every study used. While the repository is private, set `GITHUB_TOKEN` to a token with read access.
+The second command writes `maize_mulch.parquet` and `maize_mulch.citations.md`, which cites the ERA dataset, its data paper and every study used.
 
 **Skills alone.** Link or copy `skills/era-data` into `~/.claude/skills/`, `~/.agents/skills/` or `~/.gemini/skills/`, or zip it to upload it to a chat app.
 

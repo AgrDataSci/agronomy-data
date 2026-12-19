@@ -20,8 +20,6 @@ writes the data with a citations file next to it.
 
 Writes maize_fert.parquet (or .csv) and maize_fert.citations.md. Every row keeps
 `dataset_id`, `license` and `Code`, the ERA study code.
-
-While the repository is private, set GITHUB_TOKEN to a token with read access.
 """
 
 import argparse

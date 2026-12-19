@@ -54,7 +54,7 @@ maize_n = d[d["Product.Simple"].str.contains("Maize", na=False) & d["PrName"].st
 
 If Parquet cannot be read, `sources/era/data/era_compiled.csv.gz` holds the same table as gzipped CSV, and every link table has a CSV twin. ERA joins several products or practices in one cell with `-` (an intercrop is `Cowpea-Maize`) and the countries of a multi-country study with `..`.
 
-**If the download fails.** Some assistants run code in a sandbox that cannot reach GitHub. Say so plainly, give the user the exact command to run on their own computer, and stop. Never estimate or invent values. While the repository is private, downloads need a `GITHUB_TOKEN` with read access.
+**If the download fails.** Some assistants run code in a sandbox that cannot reach GitHub. Say so plainly, give the user the exact command to run on their own computer, and stop. Never estimate or invent values.
 
 Use Python by default. Use R only when it is already installed or the user asks for it; there `nanoparquet::read_parquet()` or `arrow::read_parquet()` read the same file.
 
