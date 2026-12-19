@@ -45,7 +45,7 @@ Before you ask, look at [what is available](AVAILABLE-DATA.md). The data are une
 <!-- summary:start -->
 ## At a glance
 
-![World map in the Equal Earth projection. Blue circles show where the 198,310 ERA observations come from, at 2,516 sites, mostly in Africa, with larger circles for more observations. Vermillion diamonds mark ERA sites with a tricot on-farm trial within 1 km, reddish purple triangles those with one within 5 km, and yellow squares those that share a 0.1 degree cell with a tricot trial site and RHoMIS households. The linked sites lie mostly in West Africa, Ethiopia, Kenya, Uganda and Tanzania, with a few in Southern Africa, Madagascar and India.](docs/coverage-map.png)
+![World map in the Equal Earth projection. Blue circles show where the 198,310 ERA observations come from, at 2,516 sites, mostly in Africa, with larger circles for more observations. Vermillion diamonds mark ERA sites with a tricot on-farm trial within 1 km, black triangles those with one within 5 km, and yellow squares those that share a 0.1 degree cell with a tricot trial site and RHoMIS households. The linked sites lie mostly in West Africa, Ethiopia, Kenya, Uganda and Tanzania, with a few in Southern Africa, Madagascar and India.](docs/coverage-map.png)
 
 **Where.** 198,310 observations from 2,916 studies, at 2,516 sites with coordinates. The blue circles are ERA.
 

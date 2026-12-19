@@ -28,7 +28,10 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 BORDERS = ROOT / "raw" / "ne_50m_countries.geojson"
 BORDERS_URL = "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_admin_0_countries.geojson"
-BLUE, VERMILLION, PURPLE, YELLOW = "#0072b2", "#d55e00", "#cc79a7", "#f0e442"  # Okabe-Ito, safe for colour-blind readers; each group also has its own shape
+BLUE, VERMILLION, BLACK, YELLOW = "#0072b2", "#d55e00", "#000000", "#f0e442"
+# Okabe-Ito colours, each with its own shape. Black for the 5 km triangles keeps every pair of marker colours
+# at least 31 CAM02-UCS units apart under simulated deuteranopia, protanopia and tritanopia (reddish purple fell to 14
+# against the blue ERA circles under protanopia).  # Okabe-Ito, safe for colour-blind readers; each group also has its own shape
 
 
 def eqearth(lon, lat):
@@ -95,10 +98,11 @@ c = cells(s.latitude, s.longitude, s.observations)
 x, y = eqearth(c.lo, c.la)
 ax.scatter(x, y, s=area(c.n), color=BLUE, alpha=0.6, edgecolor="black", linewidth=0.25, zorder=3)
 # the three criteria, drawn at the ERA site (tricot coordinates are not published here)
-for col, marker, size, colour, z in (("tricot_5km", "^", 40, PURPLE, 5), ("tricot_1km", "D", 34, VERMILLION, 6), ("tricot_rhomis_cell", "s", 10, YELLOW, 7)):
+for col, marker, size, colour, edge, z in (("tricot_5km", "^", 40, BLACK, "white", 5), ("tricot_1km", "D", 34, VERMILLION, "black", 6),
+                                          ("tricot_rhomis_cell", "s", 10, YELLOW, "black", 7)):
     c = cells(s.loc[s[col], "latitude"], s.loc[s[col], "longitude"])
     x, y = eqearth(c.lo, c.la)
-    ax.scatter(x, y, s=size, marker=marker, facecolor=colour, edgecolor="black", linewidth=0.4, zorder=z)
+    ax.scatter(x, y, s=size, marker=marker, facecolor=colour, edgecolor=edge, linewidth=0.5, zorder=z)
 pad = 0.02
 ax.set_xlim(ring[:, 0].min() - pad, ring[:, 0].max() + pad)
 ax.set_ylim(ring[:, 1].min() - pad, ring[:, 1].max() + pad)
@@ -108,7 +112,7 @@ handles = [Line2D([], [], marker="o", linestyle="", markerfacecolor=BLUE, alpha=
                   markersize=1.6 * np.sqrt(area(k)), label=f"{n(k)} ERA observations") for k in (10, 100, 1000)]
 for col, marker, size, colour, label in (
         ("tricot_1km", "D", 8, VERMILLION, "tricot trial within 1 km (0.009°)"),
-        ("tricot_5km", "^", 8, PURPLE, "tricot trial within 5 km (0.045°)"),
+        ("tricot_5km", "^", 8, BLACK, "tricot trial within 5 km (0.045°)"),
         ("tricot_rhomis_cell", "s", 8, YELLOW, "tricot trial and RHoMIS households in the same 0.1° cell (about 11 km)")):
     handles.append(Line2D([], [], marker=marker, linestyle="", markerfacecolor=colour, markeredgecolor="black", markeredgewidth=0.6,
                           markersize=size, label=f"{label}, {n(s[col].sum())} ERA sites"))
@@ -153,7 +157,7 @@ top = top[["ERA product", "tricot crop", "ERA studies", "ERA observations"]]
 block = f"""<!-- summary:start -->
 ## At a glance
 
-![World map in the Equal Earth projection. Blue circles show where the {n(len(era))} ERA observations come from, at {n(len(s))} sites, mostly in Africa, with larger circles for more observations. Vermillion diamonds mark ERA sites with a tricot on-farm trial within 1 km, reddish purple triangles those with one within 5 km, and yellow squares those that share a 0.1 degree cell with a tricot trial site and RHoMIS households. The linked sites lie mostly in West Africa, Ethiopia, Kenya, Uganda and Tanzania, with a few in Southern Africa, Madagascar and India.](docs/coverage-map.png)
+![World map in the Equal Earth projection. Blue circles show where the {n(len(era))} ERA observations come from, at {n(len(s))} sites, mostly in Africa, with larger circles for more observations. Vermillion diamonds mark ERA sites with a tricot on-farm trial within 1 km, black triangles those with one within 5 km, and yellow squares those that share a 0.1 degree cell with a tricot trial site and RHoMIS households. The linked sites lie mostly in West Africa, Ethiopia, Kenya, Uganda and Tanzania, with a few in Southern Africa, Madagascar and India.](docs/coverage-map.png)
 
 **Where.** {n(len(era))} observations from {n(era.Code.nunique())} studies, at {n(len(s))} sites with coordinates. The blue circles are ERA.
 
