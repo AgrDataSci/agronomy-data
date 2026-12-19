@@ -1,0 +1,8 @@
+{
+  "name": "agrdatasci",
+  "owner": { "name": "AgrDataSci" },
+  "description": "maniva layers from AgrDataSci",
+  "plugins": [
+    { "name": "agronomy-data", "source": "./", "description": "Find, load and cite published agronomy evidence, starting with ERA (Evidence for Resilient Agriculture), CC BY 4.0" }
+  ]
+}

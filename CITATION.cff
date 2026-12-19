@@ -1,0 +1,168 @@
+cff-version: 1.2.0
+message: >-
+  agronomy-data does not produce data. Cite the ERA dataset
+  (doi:10.7910/DVN/C3YBNN), its data paper (doi:10.1038/s41597-024-03805-z)
+  and the studies your result rests on. Cite agronomy-data as below only as
+  the access route.
+type: software
+title: "agronomy-data. Openly licensed agronomy data for AI agents and code"
+abstract: >-
+  Provides published agronomy evidence from many studies as Parquet tables with
+  a catalogue and instructions for AI agents. agronomy-data does not produce
+  data. It redistributes data that others published, keeps each source's
+  license and credits the people who produced the data. The first source is
+  ERA, Evidence for Resilient Agriculture, version 2.0, with 198,310 treatment
+  and control comparisons from 2,916 published studies, under CC BY 4.0. carob
+  data are on the way, and data of the CGIAR Sustainable Farming program will
+  follow. The repository is the agronomy data layer of maniva, an open commons
+  for agricultural research (doi:10.5281/zenodo.24011051).
+authors:
+  - family-names: de Sousa
+    given-names: Kauê
+    orcid: https://orcid.org/0000-0002-7571-7845
+    affiliation: "Bioversity International"
+  - family-names: Laporte
+    given-names: Marie-Angélique
+    orcid: https://orcid.org/0000-0002-8461-9745
+    affiliation: "Bioversity International"
+repository-code: https://github.com/AgrDataSci/agronomy-data
+license: MIT
+keywords:
+  - agronomy
+  - agricultural research data
+  - evidence synthesis
+  - farming practices
+  - ERA
+  - open data
+  - AI-ready data
+  - agent skills
+  - maniva
+references:
+  - type: data
+    title: "Evidence for Resilient Agriculture Dataset"
+    version: "2"
+    doi: 10.7910/DVN/C3YBNN
+    year: 2024
+    publisher:
+      name: Harvard Dataverse
+    license: CC-BY-4.0
+    authors:
+      - family-names: Rosenstock
+        given-names: Todd Stuart
+        orcid: https://orcid.org/0000-0002-1958-9500
+      - family-names: Steward
+        given-names: Peter Richard
+        orcid: https://orcid.org/0000-0003-3985-4911
+      - family-names: Joshi
+        given-names: Namita
+        orcid: https://orcid.org/0000-0002-1623-6910
+      - family-names: Lamanna
+        given-names: Christine
+        orcid: https://orcid.org/0000-0002-6773-7352
+      - family-names: Namoi
+        given-names: Nictor
+        orcid: https://orcid.org/0000-0001-5249-2746
+      - family-names: Akinleye
+        given-names: Akinwale
+      - family-names: Atieno
+        given-names: Erica
+      - family-names: Bell
+        given-names: Patrick
+      - family-names: Champalle
+        given-names: Clara
+      - family-names: English
+        given-names: William
+      - family-names: Eyrich
+        given-names: Anna-Sarah
+      - family-names: Gitau
+        given-names: Angela
+        orcid: https://orcid.org/0000-0002-8963-2375
+      - family-names: Kagwiria
+        given-names: Dorcas
+      - family-names: Kamau
+        given-names: Hannah
+        orcid: https://orcid.org/0000-0002-0555-8463
+      - family-names: Madalinska
+        given-names: Anna
+      - family-names: Manda
+        given-names: Lucas
+      - family-names: Mumo
+        given-names: Elijah Mustoki
+      - family-names: Ombewa
+        given-names: Babra Vivian Adhiambo
+      - family-names: Poultouchidou
+        given-names: Anatoli
+      - family-names: Richards
+        given-names: Meryl
+      - family-names: Shuck
+        given-names: Julia
+      - family-names: Ström
+        given-names: Helena
+  - type: article
+    title: "Effects of changing farming practices in African agriculture"
+    doi: 10.1038/s41597-024-03805-z
+    journal: Scientific Data
+    volume: 11
+    start: 958
+    year: 2024
+    authors:
+      - family-names: Rosenstock
+        given-names: T.S.
+      - family-names: Steward
+        given-names: P.
+      - family-names: Joshi
+        given-names: N.
+      - family-names: Lamanna
+        given-names: C.
+      - family-names: Namoi
+        given-names: N.
+      - family-names: Muller
+        given-names: L.
+      - family-names: Akinleye
+        given-names: A.O.
+      - family-names: Atieno
+        given-names: E.
+      - family-names: Bell
+        given-names: P.
+      - family-names: Champalle
+        given-names: C.
+      - family-names: English
+        given-names: W.
+      - family-names: Eyrich
+        given-names: A.
+      - family-names: Gitau
+        given-names: A.
+      - family-names: Kagwiria
+        given-names: D.
+      - family-names: Kamau
+        given-names: H.
+      - family-names: Madalinska
+        given-names: A.
+      - family-names: Manda
+        given-names: L.
+      - family-names: McFatridge
+        given-names: S.
+      - family-names: Mumo
+        given-names: E.
+      - family-names: Nduah
+        given-names: A.
+      - family-names: Ombewa
+        given-names: B.
+      - family-names: Poultouchidou
+        given-names: A.
+      - family-names: Rioux
+        given-names: J.
+      - family-names: Richards
+        given-names: M.
+      - family-names: Shuck
+        given-names: J.
+      - family-names: Ström
+        given-names: H.
+      - family-names: Tully
+        given-names: K.
+  - type: software
+    title: "maniva. An open commons for agricultural research"
+    doi: 10.5281/zenodo.24011051
+    authors:
+      - family-names: de Sousa
+        given-names: Kauê
