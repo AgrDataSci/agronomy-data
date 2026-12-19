@@ -25,13 +25,14 @@ def test_distances_on_the_great_circle():
 def test_link_tables_agree():
     s = pd.read_parquet(LINKS / "era_sites.parquet")
     tp = pd.read_parquet(LINKS / "era_tricot_sites.parquet")
-    rc = pd.read_parquet(LINKS / "era_rhomis_cells.parquet")
     assert s["Site.Key"].is_unique
-    assert tp.km.max() <= 50 and rc.km.max() <= 50
+    assert tp.km.max() <= 5
     n = tp.groupby("Site.Key").size()
     assert (s.set_index("Site.Key").tricot_sites.reindex(n.index) == n).all()
-    h = rc.groupby("Site.Key").households.sum()
-    assert (s.set_index("Site.Key").rhomis_households.reindex(h.index) == h).all()
+    assert (s.tricot_sites_1km <= s.tricot_sites).all()
+    assert (s.rhomis_households_same_crop <= s.rhomis_households).all()
+    # the household cell is the 0.1 degree cell that holds the site
+    assert ((s.rhomis_cell_lat - s.latitude).abs() <= 0.05 + 1e-9).all()
     uncertain = s[s.link == "uncertain location"]
-    assert (uncertain.buffer_km > 50).all() and (uncertain.tricot_sites == 0).all()
+    assert (uncertain.buffer_km > 5).all() and (uncertain.tricot_sites == 0).all() and (uncertain.rhomis_households == 0).all()
     assert set(s.link) <= {"tricot and rhomis", "tricot", "rhomis", "none", "uncertain location"}

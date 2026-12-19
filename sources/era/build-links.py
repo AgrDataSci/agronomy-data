@@ -8,26 +8,26 @@
         --rhomis ../socioeconomic-data/data
 
 An ERA site is one `Site.Key` of the ERA table, with ERA's `Latitude`, `Longitude` and
-`Buffer` (the radius in metres within which ERA places the site). The rules follow
-socioeconomic-data, so the two layers link the same way.
+`Buffer` (the radius in metres within which ERA places the site). Links are kept close, so that
+they point to the same community and farming system, not to a place one or two hours away.
 
-  tricot   trial sites of tricot-data-raw within 50 km, by trial_id and site_id. Only trials
-           released or ready for release (status `release` in trial-xy.csv) are used; trials
-           pending the data producer's approval and embargoed trials are left out.
-  RHoMIS   households surveyed within 25 km, widened to 50 km when fewer than 30 are found,
-           counted per 0.1 degree cell as socioeconomic-data publishes them.
+  tricot   trial sites of tricot-data-raw within 5 km, by trial_id and site_id, with a count
+           within 1 km too. Only trials released or ready for release (status `release` in
+           trial-xy.csv) are used; trials pending the data producer's approval and embargoed
+           trials are left out. tricot-data-raw rounds coordinates to two decimals (about 1 km).
+  RHoMIS   households of the 0.1 degree cell (about 11 km) that holds the ERA site. RHoMIS
+           publishes household locations only as these cells, so no closer link is possible.
 
-An ERA site whose Buffer is larger than 50 km is not linked, because its place is less certain
+An ERA site whose Buffer is larger than 5 km is not linked, because its place is less certain
 than the linking radius. Distances are great-circle distances between ERA's coordinates and the
-tricot site (rounded to two decimals in tricot-data-raw) or the centre of the RHoMIS cell.
+tricot site.
 
 "Same crop" uses sources/era/links/era-crops.csv, which maps ERA products to tricot and
 RHoMIS crop names.
 
 Writes, in sources/era/links/,
   era_sites.parquet          one row per ERA site, with its link group and counts
-  era_tricot_sites.parquet   one row per ERA site and tricot trial site within 50 km
-  era_rhomis_cells.parquet   one row per ERA site and RHoMIS cell within the radius
+  era_tricot_sites.parquet   one row per ERA site and tricot trial site within 5 km
 """
 
 import argparse
@@ -40,9 +40,10 @@ from scipy.spatial import cKDTree
 HERE = Path(__file__).resolve().parent
 OUT = HERE / "links"
 EARTH = 6371.0088
-TRICOT_KM = 50
-RADIUS, FALLBACK, MIN_HOUSEHOLDS = 25, 50, 30
-MAX_BUFFER_KM = 50
+TRICOT_KM = 5
+CLOSE_KM = 1
+MIN_HOUSEHOLDS = 30
+MAX_BUFFER_KM = 5
 
 
 def xyz(lat, lon):
@@ -115,66 +116,60 @@ def main():
     by = tp.groupby("s")
     sites["tricot_trials"] = by.trial_id.nunique()
     sites["tricot_sites"] = by.size()
-    sites["tricot_sites_25km"] = tp[tp.km <= 25].groupby("s").size()
+    sites["tricot_sites_1km"] = tp[tp.km <= CLOSE_KM].groupby("s").size()
     sites["tricot_sites_same_crop"] = tp[tp.same_crop].groupby("s").size()
     sites["tricot_crops"] = by.tricot_crop.agg(join_unique)
     sites["nearest_tricot_km"] = by.km.min()
 
-    # ---- RHoMIS households, per 0.1 degree cell
+    # ---- RHoMIS households of the 0.1 degree cell that holds the ERA site
     rdir = Path(a.rhomis)
     hh = pd.read_parquet(rdir / "rhomis_households.parquet",
                          columns=["id_unique", "id_proj", "year", "cell_lat", "cell_lon"]).dropna(subset=["cell_lat", "cell_lon"])
     cr = pd.read_parquet(rdir / "rhomis_crops.parquet", columns=["id_unique", "crop"])
-    cells = hh.groupby(["cell_lat", "cell_lon"]).size().rename("households").reset_index()
-    cells["cell"] = range(len(cells))
-    hh = hh.merge(cells[["cell_lat", "cell_lon", "cell"]], on=["cell_lat", "cell_lon"])
-    i, j, d = pairs_within(S[L], xyz(cells.cell_lat, cells.cell_lon), FALLBACK)
-    i = L[i]
-    rp = pd.DataFrame({"s": i, "cell": j, "km": d, "households": cells.households.values[j]})
-    near = rp[rp.km <= RADIUS].groupby("s").households.sum().reindex(range(len(sites)), fill_value=0)
-    radius = np.where(near >= MIN_HOUSEHOLDS, RADIUS, FALLBACK)
-    rp = rp[rp.km <= radius[rp.s]]
-    sites["rhomis_radius_km"] = pd.Series(radius).where(sites.index.isin(rp.s.unique()))
-    sites["rhomis_households"] = rp.groupby("s").households.sum()
-    # households that grow one of the site's products
-    cell_of = hh.set_index("id_unique").cell
-    crop_cells = cr.assign(cell=cr.id_unique.map(cell_of)).dropna(subset=["cell"])
-    crop_cells["cell"] = crop_cells["cell"].astype(int)
-    per = crop_cells.groupby(["cell", "crop"]).id_unique.nunique()
-    long = rp[["s", "cell"]].merge(hh[["cell", "id_unique", "id_proj", "year"]], on="cell")
-    meta = long.groupby("s").agg(rhomis_projects=("id_proj", "nunique"), rhomis_first_year=("year", "min"),
-                                 rhomis_last_year=("year", "max"))
-    sites = sites.join(meta)
-    grow = crop_cells.merge(rp[["s", "cell"]], on="cell")
-    grow = grow[[c in rcrops.iat[s] for s, c in zip(grow.s, grow.crop)]]
-    sites["rhomis_households_same_crop"] = grow.groupby("s").id_unique.nunique()
+    key = lambda la, lo: np.round(np.asarray(la, float), 1).astype(str) + " " + np.round(np.asarray(lo, float), 1).astype(str)
+    hh["cell"] = key(hh.cell_lat, hh.cell_lon)
+    sites["rhomis_cell_lat"] = np.round(sites.latitude.astype(float), 1)
+    sites["rhomis_cell_lon"] = np.round(sites.longitude.astype(float), 1)
+    site_cell = pd.Series(key(sites.rhomis_cell_lat, sites.rhomis_cell_lon), index=sites.index).where(sites.linkable)
+    per_cell = hh.groupby("cell").agg(rhomis_households=("id_unique", "size"), rhomis_projects=("id_proj", "nunique"),
+                                      rhomis_first_year=("year", "min"), rhomis_last_year=("year", "max"))
+    for c in per_cell.columns:
+        sites[c] = site_cell.map(per_cell[c])
+    grow = cr.merge(hh[["id_unique", "cell"]], on="id_unique").groupby(["cell", "crop"]).id_unique.agg(set)
+    same = []
+    for i, k in enumerate(site_cell):
+        ids = set()
+        if isinstance(k, str):
+            for c in rcrops.iat[i]:
+                ids |= grow.get((k, c), set())
+        same.append(len(ids))
+    sites["rhomis_households_same_crop"] = same
 
     # ---- link groups
-    for c in ("tricot_trials", "tricot_sites", "tricot_sites_25km", "tricot_sites_same_crop",
+    for c in ("tricot_trials", "tricot_sites", "tricot_sites_1km", "tricot_sites_same_crop",
               "rhomis_households", "rhomis_households_same_crop"):
         sites[c] = sites[c].fillna(0).astype(int)
-    for c in ("rhomis_radius_km", "rhomis_projects", "rhomis_first_year", "rhomis_last_year"):
+    for c in ("rhomis_projects", "rhomis_first_year", "rhomis_last_year"):
         sites[c] = sites[c].astype("Int64")
     sites["enough_households"] = sites.rhomis_households >= MIN_HOUSEHOLDS
     has_t, has_r = sites.tricot_sites > 0, sites.rhomis_households > 0
     sites["link"] = np.select([~sites.linkable, has_t & has_r, has_t, has_r],
                               ["uncertain location", "tricot and rhomis", "tricot", "rhomis"], "none")
     cols = ["Site.Key", "latitude", "longitude", "buffer_km", "iso3", "studies", "observations", "products", "link",
-            "tricot_trials", "tricot_sites", "tricot_sites_25km", "tricot_sites_same_crop", "tricot_crops",
-            "nearest_tricot_km", "rhomis_radius_km", "rhomis_households", "enough_households",
+            "tricot_trials", "tricot_sites", "tricot_sites_1km", "tricot_sites_same_crop", "tricot_crops",
+            "nearest_tricot_km", "rhomis_cell_lat", "rhomis_cell_lon", "rhomis_households", "enough_households",
             "rhomis_households_same_crop", "rhomis_projects", "rhomis_first_year", "rhomis_last_year"]
     OUT.mkdir(exist_ok=True)
     sites[cols].sort_values("Site.Key").to_parquet(OUT / "era_sites.parquet", index=False, compression="zstd")
     tp.drop(columns="s").sort_values(["Site.Key", "km", "trial_id", "site_id"]).to_parquet(
         OUT / "era_tricot_sites.parquet", index=False, compression="zstd")
-    rc = rp.assign(**{"Site.Key": sites["Site.Key"].values[rp.s], "cell_lat": cells.cell_lat.values[rp.cell],
-                      "cell_lon": cells.cell_lon.values[rp.cell], "km": rp.km.round(1)})
-    rc[["Site.Key", "cell_lat", "cell_lon", "km", "households"]].sort_values(["Site.Key", "km"]).to_parquet(
-        OUT / "era_rhomis_cells.parquet", index=False, compression="zstd")
+    old = OUT / "era_rhomis_cells.parquet"
+    if old.exists():
+        old.unlink()
 
     print(f"tricot trials {t.trial_id.nunique()} of {n_all} used, {len(t):,} sites with coordinates")
     print(sites.link.value_counts().to_string())
-    print(f"pairs tricot {len(tp):,}, rhomis cells {len(rc):,}")
+    print(f"pairs tricot {len(tp):,}")
     for f in sorted(OUT.glob("*.parquet")):
         print(f.name, round(f.stat().st_size / 1e6, 2), "MB")
 
